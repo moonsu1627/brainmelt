@@ -60,10 +60,7 @@
   @keyframes wob{from{transform:translateY(-5px) rotate(-14deg) scale(.9)}to{transform:translateY(6px) rotate(12deg) scale(1.12)}}
   @keyframes wobflip{from{transform:translateY(-5px) rotate(-14deg) scale(.9,-.9)}to{transform:translateY(6px) rotate(12deg) scale(1.12,-1.12)}}
 
-  .track{position:relative;height:52px;border-radius:26px;background:#f3f4f6;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-  .track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:26px;background:#dbe4fd}
-  .track .knob{position:absolute;top:4px;left:4px;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;box-shadow:0 2px 6px rgba(59,110,245,.35)}
-  .track .label{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--dim);pointer-events:none}
+  canvas.road{width:100%;height:280px;display:block;border-radius:6px;background:#f9fafb;touch-action:none;user-select:none;-webkit-user-select:none}
   .stage{position:relative;height:220px;border-radius:6px;background:#f3f4f6;overflow:hidden;touch-action:none}
   canvas.draw{width:100%;height:240px;border-radius:6px;background:#f9fafb;border:1px dashed #c9ced6;touch-action:none;display:block}
   .rot{font-size:96px;line-height:1;display:grid;place-items:center;width:150px;height:150px;margin:10px auto;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
@@ -108,15 +105,15 @@ const fmt = s => (s/60|0)+':'+String(s%60|0).padStart(2,'0');
 const MODES = {
   easy:   { name:'쉬움',   note:'넉넉하게. 산책하듯이.',
             word:['두부','호떡','도토리','고구마','붕어빵'], flips:0, wobSpeed:[2,2.8],
-            sliderGain:2.2, sliderDrift:0, sure:3, holdTol:.5, sheep:[3,5], sheepSpeed:45,
+            road:{rows:2,half:24,wob:0,reset:false}, sliderDrift:0, sure:3, holdTol:.5, sheep:[3,5], sheepSpeed:45,
             rotStep:90, circle:70, wait:3, hop:1300, gridN:4, dodges:3, hardFruit:false },
   normal: { name:'보통',   note:'대부분의 사람은 통과합니다.',
             word:['깍두기','도토리묵','말랑이','붕어빵','떡볶이','고등어'], flips:1, wobSpeed:[1.1,2],
-            sliderGain:1.5, sliderDrift:40, sure:5, holdTol:.3, sheep:[5,9], sheepSpeed:90,
+            road:{rows:3,half:17,wob:0,reset:false}, sliderDrift:60, sure:5, holdTol:.3, sheep:[5,9], sheepSpeed:90,
             rotStep:135, circle:82, wait:5, hop:820, gridN:5, dodges:7, hardFruit:false },
   hard:   { name:'어려움', note:'진짜 사람만. 로봇은 울고 갑니다.',
             word:['참깨빵위에','순대국밥집','고등어구이','깻잎떡볶이','뭉게구름빵'], flips:2, wobSpeed:[.6,1.1],
-            sliderGain:1.15, sliderDrift:120, sure:8, holdTol:.12, sheep:[9,14], sheepSpeed:150,
+            road:{rows:4,half:13,wob:9,reset:true}, sliderDrift:0, sure:8, holdTol:.12, sheep:[9,14], sheepSpeed:150,
             rotStep:165, circle:90, wait:8, hop:520, gridN:6, dodges:15, hardFruit:true },
 };
 let mode = 'normal', M = MODES.normal;
@@ -181,26 +178,58 @@ const LEVELS = [
   enterCheck(inp, () => inp.value.replace(/\s/g,'')===word ? pass() : fail('아쉬워요. 글자를 잘 보세요.'));
 },
 
-// 4 · the backwards slider: knob moves against your finger. Strokes add up, it slowly slides back.
+// 4 · slide-to-verify, but the track is a winding road. Leave the road and you drop the knob.
 () => {
-  const b = frame('오른쪽으로 밀어서 인증하세요', '버튼을 끝까지 밀면 됩니다.');
-  const knob = el('div',{class:'knob'},'→'), fill = el('div',{class:'fill'});
-  const track = el('div',{class:'track'}, fill, el('div',{class:'label'},'밀어서 인증 →'), knob);
-  b.append(track);
-  let x=0, lastX=null, wrongWay=0, done=false, raf, last=performance.now();
-  const max = () => track.clientWidth - 50;
-  const set = v => { x=Math.max(0,Math.min(max(),v)); knob.style.left=(4+x)+'px'; fill.style.width=(x+48)+'px'; };
-  track.addEventListener('pointerdown', e=>{ lastX=e.clientX; track.setPointerCapture(e.pointerId); });
-  track.addEventListener('pointermove', e=>{ if(lastX===null||done) return;
-    const d = e.clientX-lastX; lastX=e.clientX;
-    set(x - d*M.sliderGain);                                   // the other way
-    if(d>0) wrongWay+=d;
-    if(wrongWay>60 && x<5) say('어… 반대로 가는 것 같은데요?');
-    if(x>=max()-1){ done=true; set(max()); pass('반대로 생각하는 능력. 사람 맞네요.'); } });
-  const up = () => { lastX=null; };
-  track.addEventListener('pointerup', up); track.addEventListener('pointercancel', up);
-  const loop = now => { const dt=(now-last)/1000; last=now; if(lastX===null && !done && x>0) set(x - M.sliderDrift*dt); raf=requestAnimationFrame(loop); };
-  raf=requestAnimationFrame(loop); onCleanup(()=>cancelAnimationFrame(raf));
+  const R = M.road;
+  const b = frame('길을 따라 밀어서 인증하세요', '버튼을 잡고 깃발까지 끌고 가세요. 길 밖으로 나가면 놓칩니다.');
+  const cv = el('canvas',{class:'road','aria-label':'구불구불한 슬라이더'}); b.append(cv);
+  const ctx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio||1);
+  const W = cv.clientWidth, H = 280; cv.width = W*dpr; cv.height = H*dpr; ctx.scale(dpr,dpr);
+  // serpentine: straight rows joined by half-circle turns, sampled every 3px
+  const m = 30, gap = (H-2*m)/(R.rows-1), r = gap/2, base = [];
+  const line = (x0,x1,y) => { const n=Math.ceil(Math.abs(x1-x0)/3); for(let k=0;k<n;k++) base.push([x0+(x1-x0)*k/n,y]); };
+  const turn = (cx,cy,dir) => { const n=Math.ceil(Math.PI*r/3); for(let k=0;k<n;k++){ const a=-Math.PI/2+Math.PI*k/n; base.push([cx+dir*Math.cos(a)*r, cy+Math.sin(a)*r]); } };
+  for(let row=0; row<R.rows; row++){
+    const y = m+row*gap, rtl = row%2;
+    const xa = row===0 ? m : (rtl ? W-m-r : m+r), xb = row===R.rows-1 ? (rtl ? m : W-m) : (rtl ? m+r : W-m-r);
+    line(xa, xb, y);
+    if(row<R.rows-1) turn(xb, y+r, rtl ? -1 : 1);
+  }
+  base.push(base[base.length-1].slice());
+  const last = base.length-1;
+  let pts = base, i = 0, grip = false, done = false, raf, prev = performance.now();
+  const shape = now => { if(R.wob) pts = base.map(([x,y],k)=>[x, y + R.wob*Math.sin(now*.0025 + k*.045)]); };
+  const near = (px,py) => {               // nearest road point a little behind/ahead of the knob only, so no shortcuts across rows
+    let best=-1, bd=1e9;
+    for(let k=Math.max(0,i-25); k<=Math.min(last,i+25); k++){ const d=Math.hypot(pts[k][0]-px, pts[k][1]-py); if(d<bd){ bd=d; best=k; } }
+    return [best, bd];
+  };
+  const drop = () => { grip=false; if(R.reset){ i=0; fail('길에서 벗어났어요. 처음부터!'); } else fail('길에서 벗어났어요. 다시 잡으세요.'); };
+  const xy = e => { const q=cv.getBoundingClientRect(); return [e.clientX-q.left, e.clientY-q.top]; };
+  cv.addEventListener('pointerdown', e=>{ if(done) return; const [px,py]=xy(e);
+    if(Math.hypot(pts[i|0][0]-px, pts[i|0][1]-py) < R.half+14){ grip=true; cv.setPointerCapture(e.pointerId); say(''); }
+    else say('파란 버튼을 잡고 끌어 주세요.'); });
+  cv.addEventListener('pointermove', e=>{ if(!grip||done) return;
+    const [px,py]=xy(e), [k,d]=near(px,py);
+    if(d > R.half+6) return drop();
+    i = k;
+    if(i >= last-1){ done=true; grip=false; i=last; pass('운전 잘하시네요. 사람 맞아요.'); } });
+  const up = () => { grip=false; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const draw = now => {
+    const dt=(now-prev)/1000; prev=now; shape(now);
+    if(!grip && !done && i>0) i = Math.max(0, i - M.sliderDrift*dt/3);
+    ctx.clearRect(0,0,W,H); ctx.lineCap='round'; ctx.lineJoin='round';
+    const path = (a,z) => { ctx.beginPath(); ctx.moveTo(...pts[a]); for(let k=a+1;k<=z;k++) ctx.lineTo(...pts[k]); };
+    path(0,last); ctx.strokeStyle='#e6e9ee'; ctx.lineWidth=R.half*2; ctx.stroke();
+    ctx.setLineDash([4,8]); ctx.strokeStyle='#c4cad3'; ctx.lineWidth=2; ctx.stroke(); ctx.setLineDash([]);
+    const n=i|0; if(n>0){ path(0,n); ctx.strokeStyle='#dbe4fd'; ctx.lineWidth=R.half*2; ctx.stroke(); }
+    ctx.font='22px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('🏁', pts[last][0]-4, pts[last][1]-22);
+    const [kx,ky]=pts[n], [ax,ay]=pts[Math.min(last,n+3)], ang=Math.atan2(ay-ky, ax-kx), kr=Math.min(19,R.half-1);
+    ctx.beginPath(); ctx.arc(kx,ky,kr,0,7); ctx.fillStyle=done?'#21a366':'#3b6ef5'; ctx.shadowColor='rgba(59,110,245,.35)'; ctx.shadowBlur=grip?12:5; ctx.fill(); ctx.shadowBlur=0;
+    ctx.save(); ctx.translate(kx,ky); ctx.rotate(done?0:ang); ctx.fillStyle='#fff'; ctx.font=`700 ${kr}px sans-serif`; ctx.fillText(done?'✓':'→',0,1); ctx.restore();
+    raf=requestAnimationFrame(draw); };
+  raf=requestAnimationFrame(draw); onCleanup(()=>cancelAnimationFrame(raf));
 },
 
 // 5 · are you sure
