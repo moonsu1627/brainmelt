@@ -3,305 +3,388 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>brainmelt</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='10' width='24' height='18' rx='3' fill='%23f2a7bf'/%3E%3Crect x='4' y='15' width='24' height='5' fill='%239fd3ef'/%3E%3Crect x='4' y='22' width='24' height='6' fill='%23fcd48e'/%3E%3C/svg%3E">
-<meta name="description" content="Slice the sand on the line. Watch it crumble.">
+<title>prove you're human</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%23fff' stroke='%23c9ced6' stroke-width='2'/%3E%3Cpath d='M9 16l5 5 9-11' stroke='%2321a366' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="description" content="Fourteen checks. Only a human gets through. Probably.">
 <style>
-  :root{ --ink:#3b3531; --dim:#8b827b; --glass:rgba(255,255,255,.55); --line:rgba(60,50,40,.10);
-         --f-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  :root{
+    --bg:#eef0f3; --card:#fff; --ink:#1f2328; --dim:#6b7280; --line:#dfe3e8;
+    --head:#22262d; --accent:#3b6ef5; --ok:#21a366; --bad:#e5484d;
+    --f: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden;background:#f2ede6;color:var(--ink);font-family:var(--f-ui);-webkit-font-smoothing:antialiased}
-  canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
-  .pill{position:fixed;padding:8px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);
-        backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
-        box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 20px rgba(60,40,20,.06)}
-  .brand{left:16px;top:14px;font-size:13px;font-weight:600;letter-spacing:.01em;pointer-events:none}
-  .brand span{font-weight:400;color:var(--dim);margin-left:8px}
-  .hud{right:16px;top:14px;font-size:13px;font-variant-numeric:tabular-nums;pointer-events:none;color:var(--dim);display:flex;gap:14px}
-  .hud b{color:var(--ink);font-weight:600;margin-left:4px}
-  .hint{left:50%;top:20%;transform:translateX(-50%);font-size:15px;pointer-events:none;transition:opacity 1s;white-space:nowrap;text-align:center;border-radius:18px;padding:12px 20px}
-  .hint small{display:block;color:var(--dim);font-size:13px;margin-top:4px}
-  .hint.gone{opacity:0}
-  .pop{position:fixed;transform:translate(-50%,0);font-weight:700;font-size:20px;letter-spacing:.01em;pointer-events:none;
-       animation:pop .9s cubic-bezier(.2,.8,.2,1) forwards;white-space:nowrap;text-shadow:0 1px 0 #fff;background:rgba(255,255,255,.7);padding:4px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(60,40,20,.08)}
-  .pop small{font-size:13px;font-weight:600;opacity:.7;margin-left:6px}
-  @keyframes pop{0%{opacity:0;transform:translate(-50%,8px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.08)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
-  .bar{left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:2px;padding:4px}
-  .bar button{all:unset;cursor:pointer;font-size:13px;padding:8px 13px;border-radius:999px;color:var(--dim);white-space:nowrap;transition:background .2s,color .2s}
-  .bar button:hover{color:var(--ink)}
-  .bar button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(60,40,20,.12)}
-  .bar button:focus-visible{outline:2px solid #e59ab0;outline-offset:1px}
-  @media (max-width:520px){ .brand span{display:none} .bar button{padding:8px 10px} .hud{gap:10px} .hint{white-space:normal;width:84vw} }
+  html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased}
+  body{display:grid;place-items:center;min-height:100dvh;padding:16px}
+  .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .top b{color:var(--ink);font-weight:600}
+  .prog{position:fixed;left:0;top:0;height:3px;background:var(--accent);transition:width .4s ease}
+  .card{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:10px;
+        box-shadow:0 1px 2px rgba(16,24,40,.05),0 12px 32px rgba(16,24,40,.08);overflow:hidden}
+  .card.shake{animation:shake .4s}
+  @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+  .head{background:var(--head);color:#fff;padding:18px 20px}
+  .head small{display:block;font-size:13px;opacity:.7;margin-bottom:2px}
+  .head h1{font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+  .head p{font-size:13px;opacity:.75;margin-top:4px}
+  .body{padding:18px 20px;min-height:120px;position:relative}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;border-top:1px solid var(--line);min-height:58px}
+  .msg{font-size:13px;color:var(--dim);min-height:1em}
+  .msg.bad{color:var(--bad)} .msg.ok{color:var(--ok)}
+  .brandmark{font-size:11px;color:var(--dim);letter-spacing:.02em;text-align:right;line-height:1.3}
+  .brandmark b{display:block;font-size:12px;color:var(--ink)}
+  button{font:inherit}
+  .btn{all:unset;cursor:pointer;background:var(--accent);color:#fff;font-weight:600;font-size:14px;padding:10px 18px;border-radius:6px;text-align:center;user-select:none;-webkit-user-select:none}
+  .btn:active{transform:translateY(1px)} .btn:focus-visible{outline:3px solid #b8c8fb}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;outline:none}
+  input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px #dbe4fd}
+
+  /* the classic checkbox row */
+  .cbrow{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:6px;background:#f9fafb}
+  .cb{width:28px;height:28px;border:2px solid #c1c7d0;border-radius:3px;background:#fff;cursor:pointer;display:grid;place-items:center;flex:none;transition:border-color .2s}
+  .cb:hover{border-color:#8f98a6}
+  .cb.spin{border:3px solid #dbe4fd;border-top-color:var(--accent);border-radius:50%;animation:rot .7s linear infinite;cursor:default}
+  .cb.done{border:none;cursor:default}
+  .cb.done::after{content:"";width:9px;height:17px;border:solid var(--ok);border-width:0 4px 4px 0;transform:rotate(45deg) translate(-2px,-2px)}
+  @keyframes rot{to{transform:rotate(360deg)}}
+
+  .grid{display:grid;gap:4px}
+  .tile{aspect-ratio:1;display:grid;place-items:center;background:#f3f4f6;border-radius:4px;cursor:pointer;font-size:34px;user-select:none;-webkit-user-select:none;position:relative;transition:transform .12s}
+  .tile.sel{transform:scale(.86);outline:3px solid var(--accent)}
+  .tile.sel::after{content:"✓";position:absolute;left:4px;top:2px;font-size:13px;color:#fff;background:var(--accent);border-radius:50%;width:18px;height:18px;display:grid;place-items:center}
+
+  .wob{display:flex;justify-content:center;gap:4px;padding:16px 0 18px;font:700 40px/1 Georgia,serif;letter-spacing:.02em;user-select:none;-webkit-user-select:none;background:repeating-linear-gradient(115deg,#f4f5f7 0 6px,#eceef2 6px 12px);border-radius:6px;margin-bottom:12px}
+  .wob span{display:inline-block;animation:wob 1.6s ease-in-out infinite alternate}
+  @keyframes wob{from{transform:translateY(-5px) rotate(-14deg) scale(.9)}to{transform:translateY(6px) rotate(12deg) scale(1.12)}}
+
+  .track{position:relative;height:48px;border-radius:24px;background:#f3f4f6;border:1px solid var(--line);touch-action:none;user-select:none}
+  .track .knob{position:absolute;top:3px;left:3px;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;box-shadow:0 2px 6px rgba(59,110,245,.35)}
+  .track .label{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--dim);pointer-events:none}
+  .pen{position:absolute;inset:0;background:transparent}
+  .stage{position:relative;height:220px;border-radius:6px;background:#f3f4f6;overflow:hidden;touch-action:none}
+  canvas.draw{width:100%;height:240px;border-radius:6px;background:#f9fafb;border:1px dashed #c9ced6;touch-action:none;display:block}
+  .rot{font-size:96px;line-height:1;display:grid;place-items:center;width:150px;height:150px;margin:10px auto;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+  .row{display:flex;gap:8px;justify-content:center;margin-top:8px}
+  .tos{height:190px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-size:13px;line-height:1.6;color:#3d4450;background:#fafbfc}
+  .tos p{margin-bottom:10px}
+  .ring{width:120px;height:120px;margin:4px auto 0;display:block}
+  .end{text-align:center;padding:8px 0}
+  .end .big{font-size:44px;margin-bottom:6px}
+  .end h2{font-size:20px;margin-bottom:6px}
+  .end p{font-size:14px;color:var(--dim);line-height:1.5}
+  .stats{display:flex;justify-content:center;gap:22px;margin:14px 0 4px;font-variant-numeric:tabular-nums}
+  .stats div{font-size:12px;color:var(--dim)} .stats b{display:block;font-size:20px;color:var(--ink)}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div class="pill brand">brainmelt<span>tap when the line hits the knife</span></div>
-<div class="pill hud"><span>score<b id="sc">0</b></span><span>combo<b id="cb">0</b></span><span>best<b id="bs">0</b></span></div>
-<div class="pill hint" id="hint">tap when the line hits the knife<small>or just tap. it crumbles either way</small></div>
-<nav class="pill bar" aria-label="flavor of the next block">
-  <button data-pal="0" aria-pressed="true">sorbet</button>
-  <button data-pal="1">lagoon</button>
-  <button data-pal="2">dusk</button>
-  <button data-pal="3">matcha</button>
-  <button data-pal="4">random</button>
-</nav>
+<div class="prog" id="prog" style="width:0"></div>
+<div class="top"><span>check <b id="step">1</b> / <span id="total">14</span></span><span><b id="clock">0:00</b></span></div>
+
+<main class="card" id="card" aria-live="polite">
+  <div class="head"><small id="kicker">Quick check</small><h1 id="title"></h1><p id="sub"></p></div>
+  <div class="body" id="body"></div>
+  <div class="foot"><div class="msg" id="msg"></div><div id="act"></div></div>
+</main>
 
 <script>
 (() => {
-const cv = document.getElementById('c'), cx = cv.getContext('2d');
-const PALS = [
-  ['#f2a7bf','#fcd48e','#9fd3ef','#c5b3f2','#a9dfb7','#f9b996'],
-  ['#7ccbe0','#c8ecee','#5ea6d4','#f1dcb0','#93d3b0','#3f86bd'],
-  ['#f3a78f','#f7cf9b','#c99bc9','#8e86c4','#f2b8c6','#5d5a8e'],
-  ['#bddb93','#86b878','#efe5b8','#5b8f63','#e2cf8a','#a2cf9c'],
-];
-let palPick = 0;
-
-/* ---------- grid ----------
-   G: color (uint32 ABGR, 0 = empty)
-   T: 0 empty · 1 block · 2 loose sand · 3 resting (waits S frames, then crumbles) */
-const CELL = 3;
-let W, H, dpr, G, T, S, img, off, offx, floorY, K;
-function resize(){
-  dpr = Math.min(devicePixelRatio||1, 2);
-  cv.width = innerWidth*dpr; cv.height = innerHeight*dpr;
-  W = Math.ceil(innerWidth/CELL); H = Math.ceil(innerHeight/CELL);
-  G = new Uint32Array(W*H); T = new Uint8Array(W*H); S = new Uint8Array(W*H);
-  off = document.createElement('canvas'); off.width=W; off.height=H; offx = off.getContext('2d');
-  img = offx.createImageData(W,H);
-  floorY = Math.floor(H*.72);
-  K = Math.floor(W*(W<200?.62:.55));              // the knife stays here
-  pieces.length = 0;
-  newBlock();
-}
-addEventListener('resize',()=>{clearTimeout(resize.t); resize.t=setTimeout(resize,200);});
-
-/* ---------- colors ---------- */
-const hex = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const cl = v => Math.max(0,Math.min(255,v|0));
-const pack = (r,g,b) => ((255<<24)|(cl(b)<<16)|(cl(g)<<8)|cl(r))>>>0;
-function grain(rgb){ const j=(Math.random()-.5)*20 + (Math.random()<.04?-24:0); return pack(rgb[0]+j,rgb[1]+j,rgb[2]+j); }
-
-/* ---------- block: rides the belt left → right ---------- */
-let block = null, level = 0;
-function makePattern(len,bh){
-  const pal = (palPick===4 ? PALS[Math.random()*4|0] : PALS[palPick]).map(hex);
-  const order = pal.slice().sort(()=>Math.random()-.5);
-  const kind = ['stripes','waves','waves','marble','tilt'][Math.random()*5|0];
-  const bands = 4+(Math.random()*4|0);
-  const cuts = [0]; for(let i=1;i<bands;i++) cuts.push(i/bands+(Math.random()-.5)*.08); cuts.push(1);
-  const ph = Math.random()*6, fr = 1.5+Math.random()*3, amp = .03+Math.random()*.05, tilt=(Math.random()-.5)*.6;
-  const buf = new Uint32Array(len*bh);
-  for(let y=0;y<bh;y++) for(let x=0;x<len;x++){
-    let v = y/bh; const u = x/len;
-    if(kind==='waves')  v += Math.sin(u*fr*6.28+ph)*amp;
-    if(kind==='tilt')   v += (u-.5)*tilt;
-    if(kind==='marble') v += Math.sin(u*fr*6.28+ph+Math.sin(v*9+u*5)*1.6)*amp*1.6;
-    v = ((v%1)+1)%1;
-    let b=0; while(b<bands-1 && v>cuts[b+1]) b++;
-    buf[y*len+x] = grain(order[b%order.length]);
-  }
-  return buf;
-}
-function newBlock(){
-  const len = Math.min(Math.floor(W*.45), 240), bh = Math.min(Math.floor(H*.28), 110);
-  // cut lines, counted from the block's right end; closer together as you level up
-  const notches = []; let p = len - (14+Math.random()*10|0);
-  const lo = Math.max(5, 12-level), hi = Math.max(10, 22-level);
-  while(p > 6){ notches.push(p); p -= lo + (Math.random()*(hi-lo)|0); }
-  block = {len, bh, top: floorY-bh, end: len, bx: -len-2, buf: makePattern(len,bh), notches,
-           speed: Math.min(.62, .2 + level*.035)};
-}
-function stampBlock(){
-  for(let i=0;i<W*H;i++) if(T[i]===1){T[i]=0;G[i]=0;}
-  const b=block, ox=Math.round(b.bx);
-  for(let y=0;y<b.bh;y++) for(let x=0;x<b.end;x++){
-    const gx=ox+x; if(gx<0||gx>=W) continue;
-    const i=(b.top+y)*W+gx; if(T[i]) continue;
-    T[i]=1; G[i]=b.buf[y*b.len+x];
-  }
-}
-
-/* ---------- slicing + scoring ---------- */
-const pieces = []; let knife = 0, score = 0, combo = 0;
-let best = +(localStorage.getItem('brainmelt-best')||0);
 const $ = id => document.getElementById(id);
-$('bs').textContent = best;
-function pop(text, sub, color){
-  const e = document.createElement('div'); e.className='pop';
-  e.innerHTML = text + (sub?`<small>${sub}</small>`:''); e.style.color=color;
-  e.style.left = (K*CELL)+'px'; e.style.top = (block.top*CELL-170)+'px';
-  document.body.appendChild(e); setTimeout(()=>e.remove(), 900);
-}
-function hud(){ $('sc').textContent=score; $('cb').textContent=combo;
-  if(score>best){ best=score; localStorage.setItem('brainmelt-best',best); $('bs').textContent=best; } }
+const el = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const k in attrs){ if(k==='class') e.className=attrs[k]; else if(k.startsWith('on')) e.addEventListener(k.slice(2),attrs[k]); else e.setAttribute(k,attrs[k]); } kids.forEach(k=>e.append(k)); return e; };
+const rnd = (a,b) => a + Math.random()*(b-a);
+const pick = a => a[Math.random()*a.length|0];
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
 
-function cutAt(bufX, judged){
-  const b = block, ox = Math.round(b.bx), xs = Math.max(0, bufX), t = b.end - xs;
-  if(t <= 0) return;
-  const pc = document.createElement('canvas'); pc.width=t; pc.height=b.bh;
-  const pctx = pc.getContext('2d'), pd = pctx.createImageData(t,b.bh), d32 = new Uint32Array(pd.data.buffer);
-  const cells = new Uint32Array(t*b.bh);
-  for(let y=0;y<b.bh;y++) for(let x=0;x<t;x++){
-    const c = b.buf[y*b.len+xs+x], gx = ox+xs+x, i=(b.top+y)*W+gx;
-    if(gx>=0 && gx<W && T[i]===1){ T[i]=0; G[i]=0; }
-    cells[y*t+x]=c; d32[y*t+x]=c;
-  }
-  pctx.putImageData(pd,0,0);
-  pieces.push({img:pc, cells, t, bh:b.bh, px:ox+b.end, py:floorY, a:0, va:.008+Math.random()*.004});
-  b.end = xs;
-  if(judged){
-    let bestD = 1e9, bi = -1;
-    b.notches.forEach((n,i)=>{ const d=Math.abs(n-xs); if(d<bestD){bestD=d;bi=i;} });
-    if(bestD <= 1.6){ combo++; score += 10*combo; pop('perfect', combo>1?'×'+combo:'', '#d0567d'); }
-    else if(bestD <= 4.5){ combo++; score += 4*combo; pop('nice', combo>1?'×'+combo:'', '#5b8f63'); }
-    else { combo=0; pop('wobbly','', '#6f655d'); }
-    if(bi>=0 && bestD<=4.5) b.notches.splice(bi,1);
-  }
-  b.notches = b.notches.filter(n => n < xs - 1);
-  hud();
-}
-function tap(){
-  const b = block; if(!b || b.bx + b.end < K - 1) return;
-  knife = 1;
-  cutAt(Math.round(K - Math.round(b.bx)), true);
-  $('hint').classList.add('gone');
-}
-function landPiece(p){
-  // rotate 90° clockwise around the bottom-right pivot: (dx,dy) -> (-dy, dx)
-  for(let x=p.t-1;x>=0;x--) for(let y=p.bh-1;y>=0;y--){
-    const c = p.cells[y*p.t+x]; if(!c) continue;
-    const dx = x - p.t, dy = y - p.bh;
-    const gx = p.px - dy - 1; let gy = p.py + dx;
-    if(gx<0||gx>=W) continue;
-    while(gy>0 && T[gy*W+gx]) gy--;
-    if(gy<=0) continue;
-    const i=gy*W+gx; G[i]=c; T[i]=3;
-    S[i] = 1 + ((1-(-dy)/p.bh)*10 + (x/p.t)*14 + Math.random()*26)|0;   // tip and top let go first
-  }
-}
+let level = 0, tries = 0, t0 = 0, cleanup = [];
+const onCleanup = f => cleanup.push(f);
 
-/* ---------- sand ---------- */
-function move(a,b){ G[b]=G[a]; T[b]=T[a]; S[b]=S[a]; G[a]=0; T[a]=0; S[a]=0; }
-function step(){
-  for(let i=0;i<W*H;i++) if(T[i]===3 && --S[i]===0) T[i]=2;
-  for(let y=floorY-2;y>=0;y--){
-    const ltr = Math.random()<.5;
-    for(let k=0;k<W;k++){
-      const x = ltr?k:W-1-k, i=y*W+x;
-      if(T[i]!==2) continue;
-      const b=i+W;
-      if(!T[b]){ move(i,b); continue; }
-      if(Math.random()<.5) continue;             // kinetic sand is sticky: steep piles
-      const d = Math.random()<.5?-1:1;
-      if(x+d>=0&&x+d<W&&!T[b+d]&&!T[i+d]) move(i,b+d);
-      else if(x-d>=0&&x-d<W&&!T[b-d]&&!T[i-d]) move(i,b-d);
-    }
-  }
+function frame(title, sub='', kicker='Quick check'){
+  cleanup.forEach(f=>f()); cleanup = [];
+  $('title').textContent = title; $('sub').textContent = sub; $('kicker').textContent = kicker;
+  $('body').innerHTML = ''; $('act').innerHTML = ''; say('');
+  return $('body');
 }
-function belt(){
-  // past the knife the bench is a conveyor: crumbs ride right and drop off the edge
-  for(let y=0;y<floorY;y++){ const r=y*W;
-    if(T[r+W-1]===2||T[r+W-1]===3){ T[r+W-1]=0; G[r+W-1]=0; }
-    for(let x=W-2;x>=K-2;x--){ const i=r+x; if((T[i]===2||T[i]===3)&&!T[i+1]) move(i,i+1); }
-  }
-}
+function say(t, kind=''){ const m=$('msg'); m.textContent=t; m.className='msg '+kind; }
+function action(label, fn, ghost){ const b=el('button',{class:'btn'+(ghost?' ghost':''),onclick:fn},label); $('act').append(b); return b; }
+function brandmark(){ $('act').append(el('div',{class:'brandmark'},el('b',{},'brainmelt verify'),'privacy · terms')); }
+function fail(text){ tries++; say(text,'bad'); const c=$('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+function pass(text='Verified.'){ say(text,'ok'); cleanup.forEach(f=>f()); cleanup=[]; setTimeout(()=>go(level+1), 650); }
 
-/* ---------- input ---------- */
-cv.addEventListener('pointerdown', tap);
-addEventListener('keydown',e=>{ if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if(!e.repeat) tap(); } });
-document.querySelectorAll('[data-pal]').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('[data-pal]').forEach(x=>x.setAttribute('aria-pressed','false'));
-  b.setAttribute('aria-pressed','true'); palPick=+b.dataset.pal; b.blur();
-}));
+/* ---------------- the checks ---------------- */
+const LEVELS = [
 
-/* ---------- draw ---------- */
-function roundRect(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
-function drawKnife(sx, top, bottom){
-  const h = bottom-top, y = top - 40 + knife*(h+40);
-  cx.save(); cx.translate(sx, y);
-  const g=cx.createLinearGradient(-3,0,3,0); g.addColorStop(0,'#b9bec5'); g.addColorStop(.5,'#fbfcfd'); g.addColorStop(1,'#9ea4ac');
-  cx.fillStyle=g; cx.beginPath(); cx.moveTo(-2,-64); cx.lineTo(2,-64); cx.lineTo(2,0); cx.lineTo(0,4); cx.lineTo(-2,0); cx.closePath(); cx.fill();
-  cx.fillStyle='#3a332e'; roundRect(-6,-128,12,66,6); cx.fill();
-  cx.restore();
-}
-function render(){
-  const s = CELL*dpr;
-  cx.setTransform(1,0,0,1,0,0);
-  const bg=cx.createLinearGradient(0,0,0,cv.height); bg.addColorStop(0,'#f6f2ec'); bg.addColorStop(1,'#ece5db');
-  cx.fillStyle=bg; cx.fillRect(0,0,cv.width,cv.height);
-  const ty=floorY*s;
-  const tb=cx.createLinearGradient(0,ty,0,cv.height); tb.addColorStop(0,'#fffdfa'); tb.addColorStop(.015,'#e8e0d5'); tb.addColorStop(1,'#dbd1c4');
-  cx.fillStyle=tb; cx.fillRect(0,ty,cv.width,cv.height-ty);
-  // belt ticks so the table reads as moving
-  cx.fillStyle='rgba(120,100,80,.10)';
-  const ph = (beltPhase*CELL*dpr*.35) % (24*dpr);
-  for(let x=-24*dpr+ph; x<cv.width; x+=24*dpr) cx.fillRect(x, ty+6*dpr, 10*dpr, 2*dpr);
-  // contact shadow
-  const b=block, bx0=Math.max(0,b.bx)*s, bw=Math.max(0,(b.bx+b.end)*s-bx0);
-  if(bw>0){ const sh=cx.createRadialGradient(bx0+bw/2,ty,0,bx0+bw/2,ty,bw*.75); sh.addColorStop(0,'rgba(80,60,40,.14)'); sh.addColorStop(1,'rgba(80,60,40,0)');
-    cx.fillStyle=sh; cx.fillRect(bx0-bw*.3,ty,bw*1.6,26*dpr); }
-  // sand, lit from the upper left
-  const d32 = new Uint32Array(img.data.buffer);
-  for(let i=0;i<W*H;i++){
-    const c=G[i]; if(!c){ d32[i]=0; continue; }
-    let f=1;
-    if(i>=W && !T[i-W]) f+=.13; else if(i>=2*W && !T[i-2*W]) f+=.06;
-    if(!T[i+1]) f-=.12; else if(!T[i+2]) f-=.05;
-    if(!T[i-1]) f+=.04;
-    d32[i] = f===1?c:pack((c&255)*f,((c>>8)&255)*f,((c>>16)&255)*f);
-  }
-  offx.putImageData(img,0,0);
-  cx.imageSmoothingEnabled=false;
-  cx.drawImage(off,0,0,W*s,H*s);
-  for(const p of pieces){
-    cx.save(); cx.translate(p.px*s, p.py*s); cx.rotate(p.a);
-    cx.drawImage(p.img, -p.t*s, -p.bh*s, p.t*s, p.bh*s);
-    cx.restore();
-  }
-  // cut lines on the block
-  cx.setTransform(dpr,0,0,dpr,0,0);
-  const top=b.top*CELL, bot=floorY*CELL;
-  b.notches.forEach((n,k)=>{
-    const x=(Math.round(b.bx)+n+.5)*CELL; if(x<0) return;
-    const near = Math.abs(x-K*CELL) < 14;
-    cx.strokeStyle = near?'rgba(208,86,125,.95)':'rgba(60,45,35,.30)'; cx.lineWidth=near?2:1.2;
-    if(k<2){ cx.setLineDash([4,5]); cx.beginPath(); cx.moveTo(x,top-10); cx.lineTo(x,bot); cx.stroke(); cx.setLineDash([]); }
-    cx.fillStyle=cx.strokeStyle; cx.beginPath(); cx.moveTo(x-4,top-16); cx.lineTo(x+4,top-16); cx.lineTo(x,top-10); cx.fill();
+// 1 · the classic
+() => {
+  const b = frame("Let's make sure you're human", 'Tick the box.');
+  const cb = el('div',{class:'cb',role:'checkbox','aria-checked':'false',tabindex:'0'});
+  b.append(el('div',{class:'cbrow'}, cb, el('span',{},"I'm not a robot")));
+  brandmark();
+  const go1 = () => { if(cb.className!=='cb') return; cb.className='cb spin';
+    setTimeout(()=>{ cb.className='cb done'; cb.setAttribute('aria-checked','true'); pass('Great. Just a few more.'); }, 900); };
+  cb.addEventListener('click', go1); cb.addEventListener('keydown', e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); go1(); } });
+},
+
+// 2 · fruit (the tomato question)
+() => {
+  const b = frame('Select all squares with fruit', 'Click verify when there are none left.');
+  const items = shuffle(['🍎','🍌','🍇','🍅','🍓','🚗','🐶','🌵','🧀']);
+  const fruit = new Set(['🍎','🍌','🍇','🍅','🍓']);
+  const g = el('div',{class:'grid',style:'grid-template-columns:repeat(3,1fr)'});
+  items.forEach(x=>{ const t=el('div',{class:'tile',role:'button',tabindex:'0'},x); t.onclick=()=>t.classList.toggle('sel'); g.append(t); });
+  b.append(g);
+  action('Verify', ()=>{
+    const sel = [...g.children].filter(t=>t.classList.contains('sel')).map(t=>t.textContent);
+    const hasAll = [...fruit].every(f=>sel.includes(f)), extra = sel.some(s=>!fruit.has(s));
+    if(hasAll && !extra) return pass('Correct. A tomato is a fruit. Sorry.');
+    if(!sel.includes('🍅') && !extra && sel.length===4) return fail('Botanically, a tomato is a fruit.');
+    fail('Please try again.');
   });
-  drawKnife(K*CELL, top, bot);
-}
+},
 
-/* ---------- loop: fixed 60 steps a second ---------- */
-let acc=0, last=0, beltPhase=0;
-function frame(now){
-  acc += Math.min(100, now-(last||now)); last=now;
-  while(acc >= 1000/60){
-    acc -= 1000/60;
-    knife = Math.max(0, knife-.12);
-    const b = block;
-    // slide in quickly, then ride the belt at level speed
-    const lead = b.bx + b.end;
-    b.bx += lead < K-24 ? Math.max(b.speed, (K-24-lead)*.08) : b.speed;
-    const ox = Math.round(b.bx);
-    // a line slipped past the knife: combo breaks
-    if(b.notches.length && ox + b.notches[0] > K + 5){ b.notches.shift(); if(combo){ combo=0; hud(); pop('missed','', '#6f655d'); } }
-    // too much overhang: it breaks off by itself
-    if(ox + b.end > K + Math.min(34, b.bh*.4)) cutAt(K - ox, false);
-    // block done: next one, a little faster
-    if(ox >= K - 1){ if(b.end>0) cutAt(0,false); level++; newBlock(); }
-    stampBlock();
-    for(let i=pieces.length-1;i>=0;i--){ const p=pieces[i]; p.va+=.006; p.a+=p.va;
-      if(p.a>=Math.PI/2){ landPiece(p); pieces.splice(i,1); } }
-    step(); belt(); beltPhase++;
-  }
-  render();
-  requestAnimationFrame(frame);
+// 3 · wobbly word
+() => {
+  const word = pick(['noodle','pickle','wobble','muffin','pebble','goblin','waffle','turnip']);
+  const b = frame('Type the word you see', 'Letters may be dancing. That is normal.');
+  const w = el('div',{class:'wob','aria-label':'distorted word'});
+  [...word].forEach((ch,i)=>{ const s=el('span',{},ch); s.style.animationDelay=(-i*.37)+'s'; s.style.animationDuration=rnd(1.1,2)+'s'; if(i===2) s.style.transform='scaleY(-1)'; w.append(s); });
+  const inp = el('input',{type:'text',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':'answer'});
+  b.append(w, inp);
+  const check = () => inp.value.trim().toLowerCase()===word ? pass() : fail('Not quite. Watch the letters.');
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') check(); });
+  action('Verify', check);
+},
+
+// 4 · the backwards slider
+() => {
+  const b = frame('Slide to the right to verify', 'Drag the button all the way.');
+  const knob = el('div',{class:'knob'},'→'), track = el('div',{class:'track'}, el('div',{class:'label'},'slide →'), knob);
+  b.append(track);
+  let x=0, start=null, base=0, hinted=false;
+  const max = () => track.clientWidth - 46;
+  const set = v => { x=Math.max(0,Math.min(max(),v)); knob.style.left=(3+x)+'px'; };
+  track.addEventListener('pointerdown', e=>{ start=e.clientX; base=x; track.setPointerCapture(e.pointerId); });
+  track.addEventListener('pointermove', e=>{ if(start===null) return;
+    set(base - (e.clientX-start));                                     // it goes the other way
+    if(!hinted && e.clientX-start > 40){ hinted=true; say('Hm. It seems to be going the wrong way.'); } });
+  const up = () => { if(start===null) return; start=null;
+    if(x >= max()-2) pass(); else { let v=x; const back=()=>{ v*=.8; set(v); if(v>.5) requestAnimationFrame(back); else set(0); }; back(); } };
+  track.addEventListener('pointerup', up); track.addEventListener('pointercancel', up);
+},
+
+// 5 · are you sure
+() => {
+  const b = frame('Tick the box', '');
+  const stage = el('div',{class:'stage',style:'height:170px;background:#f9fafb'});
+  const cb = el('div',{class:'cb',style:'position:absolute;transition:all .25s'});
+  stage.append(cb); b.append(stage);
+  const lines = ['Tick the box','Are you sure? Tick it again.','Really sure?','Please confirm your confirmation.','Last time. Promise.'];
+  let k = 0;
+  const place = () => { const s = 28 - k*4.5; cb.style.width=cb.style.height=s+'px';
+    cb.style.left = rnd(10, stage.clientWidth - s - 10)+'px'; cb.style.top = rnd(10, 170 - s - 10)+'px'; };
+  place();
+  cb.addEventListener('click', ()=>{ k++; if(k>=5){ cb.className='cb done'; return pass('Thank you for being so sure.'); }
+    $('title').textContent = lines[k]; place(); });
+},
+
+// 6 · arithmetic, like a human
+() => {
+  const b = frame('What is 0.1 + 0.2 ?', 'Answer like a person would.');
+  const inp = el('input',{type:'text',inputmode:'decimal',autocomplete:'off','aria-label':'answer'});
+  b.append(inp);
+  const check = () => { const v=inp.value.trim().replace(',','.');
+    if(v==='0.30000000000000004') return fail('🤖 Robot detected. No human types that.');
+    if(parseFloat(v)===.3 && /^0?\.30*$/.test(v)) return pass('Spoken like a human.');
+    fail('Hmm. Check your math?'); };
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') check(); });
+  action('Verify', check);
+},
+
+// 7 · hold for three seconds
+() => {
+  const b = frame('Hold the button for exactly 3 seconds', 'Humans have an internal clock. Use it.');
+  const hb = el('button',{class:'btn',style:'display:block;width:100%;padding:22px;font-size:16px;touch-action:none'},'Hold me');
+  b.append(hb);
+  let t=null;
+  hb.addEventListener('pointerdown', e=>{ e.preventDefault(); t=performance.now(); hb.textContent='…'; });
+  const up = () => { if(t===null) return; const s=(performance.now()-t)/1000; t=null; hb.textContent='Hold me';
+    if(Math.abs(s-3)<=.3) pass(`${s.toFixed(2)} s. Very human.`); else fail(`${s.toFixed(2)} s. ${s<3?'Too quick.':'Too long.'}`); };
+  hb.addEventListener('pointerup', up); hb.addEventListener('pointerleave', up); hb.addEventListener('pointercancel', up);
+  hb.addEventListener('contextmenu', e=>e.preventDefault());
+},
+
+// 8 · count the sheep
+() => {
+  const n = 5 + (Math.random()*5|0);
+  const b = frame('How many sheep?', 'They will not hold still.');
+  const st = el('div',{class:'stage'}); b.append(st);
+  const sheep = [...Array(n)].map(()=>{ const s=el('div',{style:'position:absolute;font-size:34px;user-select:none'},'🐑'); st.append(s);
+    return {e:s,x:rnd(0,300),y:rnd(0,170),vx:rnd(-90,90),vy:rnd(-70,70)}; });
+  let last=performance.now(), raf;
+  const loop = now => { const dt=Math.min(.05,(now-last)/1000); last=now; const W=st.clientWidth-40, H=220-40;
+    for(const s of sheep){ s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.x<0||s.x>W) s.vx*=-1; if(s.y<0||s.y>H) s.vy*=-1;
+      s.x=Math.max(0,Math.min(W,s.x)); s.y=Math.max(0,Math.min(H,s.y));
+      s.e.style.transform=`translate(${s.x}px,${s.y}px) scaleX(${s.vx<0?1:-1})`; }
+    raf=requestAnimationFrame(loop); };
+  raf=requestAnimationFrame(loop); onCleanup(()=>cancelAnimationFrame(raf));
+  const inp = el('input',{type:'text',inputmode:'numeric',autocomplete:'off','aria-label':'number of sheep',style:'margin-top:10px'}); b.append(inp);
+  const check = () => +inp.value===n ? pass('Now try not to fall asleep.') : fail('Count again. Slowly.');
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') check(); });
+  action('Verify', check);
+},
+
+// 9 · put the cat upright (the buttons turn 135°)
+() => {
+  const b = frame('Turn the cat upright', 'Then press verify.');
+  let a = pick([45,90,135,180,225,270,315]);
+  const pic = el('div',{class:'rot'},'🐈'); pic.style.transform=`rotate(${a}deg)`;
+  const turn = d => { a += d; pic.style.transform=`rotate(${a}deg)`; };
+  b.append(pic, el('div',{class:'row'},
+    el('button',{class:'btn ghost',onclick:()=>turn(-135),'aria-label':'rotate left'},'⟲'),
+    el('button',{class:'btn ghost',onclick:()=>turn(135),'aria-label':'rotate right'},'⟳')));
+  action('Verify', ()=> (((a%360)+360)%360===0) ? pass('Thank you. The cat thanks you.') : fail('The cat is still not upright.'));
+},
+
+// 10 · draw a circle
+() => {
+  const b = frame('Draw a circle', 'In one stroke. Robots draw perfect ones. Humans… try.');
+  const cv = el('canvas',{class:'draw'}); b.append(cv);
+  const ctx = cv.getContext('2d'); let pts=[], drawing=false;
+  const fit = () => { const r=cv.getBoundingClientRect(), d=devicePixelRatio||1; cv.width=r.width*d; cv.height=r.height*d; ctx.setTransform(d,0,0,d,0,0); };
+  requestAnimationFrame(fit);
+  const pos = e => { const r=cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  cv.addEventListener('pointerdown', e=>{ drawing=true; pts=[pos(e)]; cv.setPointerCapture(e.pointerId); ctx.clearRect(0,0,cv.width,cv.height); say(''); });
+  cv.addEventListener('pointermove', e=>{ if(!drawing) return; const p=pos(e), q=pts[pts.length-1]; pts.push(p);
+    ctx.strokeStyle='#3b6ef5'; ctx.lineWidth=4; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(q[0],q[1]); ctx.lineTo(p[0],p[1]); ctx.stroke(); });
+  const end = () => { if(!drawing) return; drawing=false; if(pts.length<20) return fail('That is a dot.');
+    const cx=pts.reduce((s,p)=>s+p[0],0)/pts.length, cy=pts.reduce((s,p)=>s+p[1],0)/pts.length;
+    const rs=pts.map(p=>Math.hypot(p[0]-cx,p[1]-cy)), m=rs.reduce((s,r)=>s+r,0)/rs.length;
+    const sd=Math.sqrt(rs.reduce((s,r)=>s+(r-m)**2,0)/rs.length);
+    let turn=0; for(let i=1;i<pts.length;i++){ let d=Math.atan2(pts[i][1]-cy,pts[i][0]-cx)-Math.atan2(pts[i-1][1]-cy,pts[i-1][0]-cx); if(d>Math.PI)d-=2*Math.PI; if(d<-Math.PI)d+=2*Math.PI; turn+=d; }
+    const score = Math.max(0, Math.round((1-sd/m)*100));
+    if(Math.abs(turn) < 5.6) return fail(`Not closed. ${score}% round, though.`);
+    if(m < 25) return fail('Bigger, please.');
+    if(score >= 99) return fail(`${score}%. Suspiciously perfect. 🤖`);
+    if(score >= 82) return pass(`${score}% round. Human enough.`);
+    fail(`${score}% round. Needs 82%.`); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+},
+
+// 11 · do not tick the box
+() => {
+  const b = frame('Do NOT tick the box', 'For five seconds. Just leave it.');
+  const st = el('div',{class:'stage',style:'height:200px;background:#f9fafb'});
+  const cb = el('div',{class:'cb',style:'position:absolute;left:50%;top:50%;transition:left .5s ease-out,top .5s ease-out'});
+  const ringNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ringNS,'svg'); svg.setAttribute('viewBox','0 0 40 40'); svg.setAttribute('style','position:absolute;right:10px;top:10px;width:40px;height:40px');
+  svg.innerHTML='<circle cx="20" cy="20" r="16" fill="none" stroke="#e5e7eb" stroke-width="4"/><circle id="arc" cx="20" cy="20" r="16" fill="none" stroke="#3b6ef5" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90 20 20)"/>';
+  st.append(cb, svg); b.append(st);
+  const arc = svg.querySelector('#arc');
+  let start = performance.now(), raf;
+  // the box gets curious about your pointer
+  const chase = e => { const r=st.getBoundingClientRect(); const x=e.clientX-r.left, y=e.clientY-r.top;
+    cb.style.left = Math.max(4,Math.min(r.width-32, x-14 + rnd(-30,30)))+'px'; cb.style.top = Math.max(4,Math.min(r.height-32, y-14 + rnd(-30,30)))+'px'; };
+  st.addEventListener('pointermove', chase);
+  const lines = ['Do NOT tick the box','It looks lonely.','It would be so easy.','Go on. No one will know.','…','Fine.'];
+  const loop = now => { const s=(now-start)/1000; arc.setAttribute('stroke-dashoffset', 100.5*(1-Math.min(1,s/5)));
+    $('title').textContent = lines[Math.min(5, s|0)];
+    if(s>=5){ pass('Impressive restraint.'); return; } raf=requestAnimationFrame(loop); };
+  raf=requestAnimationFrame(loop); onCleanup(()=>cancelAnimationFrame(raf));
+  cb.addEventListener('click', ()=>{ cb.className='cb done'; fail('You ticked it. Starting over.'); setTimeout(()=>{ cb.className='cb'; start=performance.now(); },700); });
+},
+
+// 12 · find the human
+() => {
+  const b = frame('Find the human', 'Click them. They keep moving.');
+  const N=25, g=el('div',{class:'grid',style:'grid-template-columns:repeat(5,1fr)'});
+  const bots = ['🤖','🤖','🤖','🤖','🦾','🤖','🤖','📠'];
+  const tiles=[...Array(N)].map(()=>{ const t=el('div',{class:'tile',style:'font-size:28px'},pick(bots)); g.append(t); return t; });
+  b.append(g);
+  let at=-1;
+  const hop = () => { if(at>=0) tiles[at].textContent=pick(bots); let k; do{k=Math.random()*N|0}while(k===at); at=k; tiles[at].textContent='🧍'; };
+  hop(); const iv=setInterval(hop, 820); onCleanup(()=>clearInterval(iv));
+  tiles.forEach((t,i)=>t.addEventListener('pointerdown',()=>{ if(i===at){ clearInterval(iv); t.classList.add('sel'); pass('Found one. Rare these days.'); } else fail('That is a robot. Rude.'); }));
+},
+
+// 13 · the terms
+() => {
+  const b = frame('Accept the terms', 'Scroll to the end to continue.');
+  const parts = [
+    'By continuing you confirm that you are a human being, or at least a very convincing one.',
+    'You agree that you have, at some point, been unsure whether a crosswalk counts as part of a traffic light square.',
+    'You acknowledge that tomatoes are fruit and that you are at peace with this.',
+    'You will not be asked whether a bus is still a bus if only its mirror is in the square.',
+    'You agree that the sheep were counted in good faith.',
+    'You understand that robots are not allowed to read this far. They skim.',
+    'You confirm you have a favorite snack and could name it under pressure.',
+    'You accept that the cat was never really upright to begin with.',
+    'Clause 9 intentionally left blank, like most people’s minds at 3 a.m.',
+    'You agree that this list was longer than it needed to be.'];
+  const tos = el('div',{class:'tos',tabindex:'0'});
+  parts.forEach((p,i)=>tos.append(el('p',{},`${i+1}. ${p}`)));
+  const cb = el('div',{class:'cb',style:'opacity:.35;pointer-events:none'});
+  tos.append(el('div',{class:'cbrow',style:'margin-top:6px'}, cb, el('span',{},'I agree, as a human')));
+  b.append(tos);
+  tos.addEventListener('scroll', ()=>{ if(tos.scrollTop+tos.clientHeight >= tos.scrollHeight-8){ cb.style.opacity=1; cb.style.pointerEvents='auto'; } });
+  cb.addEventListener('click', ()=>{ cb.className='cb done'; pass('Signed. Binding. Probably.'); });
+},
+
+// 14 · the last question
+() => {
+  const b = frame('Last question. Are you a robot?', '', 'Final check');
+  const st = el('div',{class:'stage',style:'height:210px;background:#f9fafb'});
+  const yes = el('button',{class:'btn ghost',style:'position:absolute;left:18%;top:42%'},'Yes');
+  const no  = el('button',{class:'btn',style:'position:absolute;left:62%;top:42%;transition:left .18s,top .18s'},'No');
+  st.append(yes,no); b.append(st);
+  let dodges = 0, armed = false, lastFlee = 0;
+  // jump to the far side of the stage from (px,py)
+  const flee = (px,py) => { if(dodges>=7) return; dodges++; lastFlee = performance.now();
+    const W = st.clientWidth - no.offsetWidth - 8, H = 210 - no.offsetHeight - 8;
+    let best=null, bd=-1;
+    for(let k=0;k<12;k++){ const x=rnd(4,W), y=rnd(4,H), d=Math.hypot(x+no.offsetWidth/2-px, y+no.offsetHeight/2-py)+rnd(0,40);
+      const yb=yes.offsetLeft, yt=yes.offsetTop, overYes = x<yb+yes.offsetWidth+8 && x+no.offsetWidth>yb-8 && y<yt+yes.offsetHeight+8 && y+no.offsetHeight>yt-8;
+      if(!overYes && d>bd){ bd=d; best=[x,y]; } }
+    if(best){ no.style.left=best[0]+'px'; no.style.top=best[1]+'px'; }
+    if(dodges===7) say('Okay, okay. It gave up.'); };
+  st.addEventListener('pointermove', e=>{ if(e.pointerType!=='mouse' || dodges>=7 || performance.now()-lastFlee<220) return;
+    const r=st.getBoundingClientRect(), px=e.clientX-r.left, py=e.clientY-r.top;
+    const cx=no.offsetLeft+no.offsetWidth/2, cy=no.offsetTop+no.offsetHeight/2;
+    if(Math.hypot(px-cx,py-cy) < 70) flee(px,py); });
+  no.addEventListener('pointerdown', e=>{ armed = dodges>=7;
+    if(!armed){ const r=st.getBoundingClientRect(); flee(e.clientX-r.left, e.clientY-r.top); } });
+  no.addEventListener('click', ()=>{ if(armed) finish(false); });
+  yes.addEventListener('click', ()=>finish(true));
+},
+];
+
+/* ---------------- flow ---------------- */
+$('total').textContent = LEVELS.length;
+function go(i){
+  level = i;
+  if(i >= LEVELS.length) return finish(false);
+  $('step').textContent = i+1; $('prog').style.width = (i/LEVELS.length*100)+'%';
+  LEVELS[i]();
 }
-resize();
-requestAnimationFrame(frame);
-setTimeout(()=>$('hint').classList.add('gone'),9000);
+function finish(admitted){
+  clearInterval(timer);
+  const secs = (performance.now()-t0)/1000, mm = (secs/60|0)+':'+String(secs%60|0).padStart(2,'0');
+  $('prog').style.width='100%';
+  let best = +(localStorage.getItem('notrobot-best')||0);
+  if(!admitted && (!best || secs<best)){ best = secs; localStorage.setItem('notrobot-best', secs.toFixed(1)); }
+  const b = frame(admitted ? 'Thank you for your honesty' : 'Verification complete', '', admitted?'Welcome home':'Result');
+  b.append(el('div',{class:'end'},
+    el('div',{class:'big'}, admitted?'🤖':'✅'),
+    el('h2',{}, admitted ? 'Please proceed to the charging station.' : 'You are almost certainly human.'),
+    el('p',{}, admitted ? 'Your fellow machines have been notified. We are very proud of you.' : 'We checked the tomato, the sheep, the cat and your restraint. It all adds up.'),
+    el('div',{class:'stats'}, el('div',{},el('b',{},mm),'time'), el('div',{},el('b',{},String(tries)),'mistakes'),
+      el('div',{},el('b',{}, best? (best/60|0)+':'+String(Math.round(best%60)).padStart(2,'0') : '—'),'best'))));
+  action('Verify again', ()=>start());
+}
+let timer;
+function start(){
+  tries = 0; t0 = performance.now(); clearInterval(timer);
+  timer = setInterval(()=>{ const s=(performance.now()-t0)/1000; $('clock').textContent=(s/60|0)+':'+String(s%60|0).padStart(2,'0'); }, 250);
+  go(0);
+}
+start();
 })();
 </script>
 </body>

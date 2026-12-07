@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>brainmelt</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='10' width='24' height='18' rx='3' fill='%23f2a7bf'/%3E%3Crect x='4' y='15' width='24' height='5' fill='%239fd3ef'/%3E%3Crect x='4' y='22' width='24' height='6' fill='%23fcd48e'/%3E%3C/svg%3E">
+<meta name="description" content="Slice the sand on the line. Watch it crumble.">
+<style>
+  :root{ --ink:#3b3531; --dim:#8b827b; --glass:rgba(255,255,255,.55); --line:rgba(60,50,40,.10);
+         --f-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#f2ede6;color:var(--ink);font-family:var(--f-ui);-webkit-font-smoothing:antialiased}
+  canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+  .pill{position:fixed;padding:8px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);
+        backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 20px rgba(60,40,20,.06)}
+  .brand{left:16px;top:14px;font-size:13px;font-weight:600;letter-spacing:.01em;pointer-events:none}
+  .brand span{font-weight:400;color:var(--dim);margin-left:8px}
+  .hud{right:16px;top:14px;font-size:13px;font-variant-numeric:tabular-nums;pointer-events:none;color:var(--dim);display:flex;gap:14px}
+  .hud b{color:var(--ink);font-weight:600;margin-left:4px}
+  .hint{left:50%;top:20%;transform:translateX(-50%);font-size:15px;pointer-events:none;transition:opacity 1s;white-space:nowrap;text-align:center;border-radius:18px;padding:12px 20px}
+  .hint small{display:block;color:var(--dim);font-size:13px;margin-top:4px}
+  .hint.gone{opacity:0}
+  .pop{position:fixed;transform:translate(-50%,0);font-weight:700;font-size:20px;letter-spacing:.01em;pointer-events:none;
+       animation:pop .9s cubic-bezier(.2,.8,.2,1) forwards;white-space:nowrap;text-shadow:0 1px 0 #fff;background:rgba(255,255,255,.7);padding:4px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(60,40,20,.08)}
+  .pop small{font-size:13px;font-weight:600;opacity:.7;margin-left:6px}
+  @keyframes pop{0%{opacity:0;transform:translate(-50%,8px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.08)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
+  .bar{left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:2px;padding:4px}
+  .bar button{all:unset;cursor:pointer;font-size:13px;padding:8px 13px;border-radius:999px;color:var(--dim);white-space:nowrap;transition:background .2s,color .2s}
+  .bar button:hover{color:var(--ink)}
+  .bar button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(60,40,20,.12)}
+  .bar button:focus-visible{outline:2px solid #e59ab0;outline-offset:1px}
+  @media (max-width:520px){ .brand span{display:none} .bar button{padding:8px 10px} .hud{gap:10px} .hint{white-space:normal;width:84vw} }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="pill brand">brainmelt<span>tap when the line hits the knife</span></div>
+<div class="pill hud"><span>score<b id="sc">0</b></span><span>combo<b id="cb">0</b></span><span>best<b id="bs">0</b></span></div>
+<div class="pill hint" id="hint">tap when the line hits the knife<small>or just tap. it crumbles either way</small></div>
+<nav class="pill bar" aria-label="flavor of the next block">
+  <button data-pal="0" aria-pressed="true">sorbet</button>
+  <button data-pal="1">lagoon</button>
+  <button data-pal="2">dusk</button>
+  <button data-pal="3">matcha</button>
+  <button data-pal="4">random</button>
+</nav>
+
+<script>
+(() => {
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+const PALS = [
+  ['#f2a7bf','#fcd48e','#9fd3ef','#c5b3f2','#a9dfb7','#f9b996'],
+  ['#7ccbe0','#c8ecee','#5ea6d4','#f1dcb0','#93d3b0','#3f86bd'],
+  ['#f3a78f','#f7cf9b','#c99bc9','#8e86c4','#f2b8c6','#5d5a8e'],
+  ['#bddb93','#86b878','#efe5b8','#5b8f63','#e2cf8a','#a2cf9c'],
+];
+let palPick = 0;
+
+/* ---------- grid ----------
+   G: color (uint32 ABGR, 0 = empty)
+   T: 0 empty · 1 block · 2 loose sand · 3 resting (waits S frames, then crumbles) */
+const CELL = 3;
+let W, H, dpr, G, T, S, img, off, offx, floorY, K;
+function resize(){
+  dpr = Math.min(devicePixelRatio||1, 2);
+  cv.width = innerWidth*dpr; cv.height = innerHeight*dpr;
+  W = Math.ceil(innerWidth/CELL); H = Math.ceil(innerHeight/CELL);
+  G = new Uint32Array(W*H); T = new Uint8Array(W*H); S = new Uint8Array(W*H);
+  off = document.createElement('canvas'); off.width=W; off.height=H; offx = off.getContext('2d');
+  img = offx.createImageData(W,H);
+  floorY = Math.floor(H*.72);
+  K = Math.floor(W*(W<200?.62:.55));              // the knife stays here
+  pieces.length = 0;
+  newBlock();
+}
+addEventListener('resize',()=>{clearTimeout(resize.t); resize.t=setTimeout(resize,200);});
+
+/* ---------- colors ---------- */
+const hex = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const cl = v => Math.max(0,Math.min(255,v|0));
+const pack = (r,g,b) => ((255<<24)|(cl(b)<<16)|(cl(g)<<8)|cl(r))>>>0;
+function grain(rgb){ const j=(Math.random()-.5)*20 + (Math.random()<.04?-24:0); return pack(rgb[0]+j,rgb[1]+j,rgb[2]+j); }
+
+/* ---------- block: rides the belt left → right ---------- */
+let block = null, level = 0;
+function makePattern(len,bh){
+  const pal = (palPick===4 ? PALS[Math.random()*4|0] : PALS[palPick]).map(hex);
+  const order = pal.slice().sort(()=>Math.random()-.5);
+  const kind = ['stripes','waves','waves','marble','tilt'][Math.random()*5|0];
+  const bands = 4+(Math.random()*4|0);
+  const cuts = [0]; for(let i=1;i<bands;i++) cuts.push(i/bands+(Math.random()-.5)*.08); cuts.push(1);
+  const ph = Math.random()*6, fr = 1.5+Math.random()*3, amp = .03+Math.random()*.05, tilt=(Math.random()-.5)*.6;
+  const buf = new Uint32Array(len*bh);
+  for(let y=0;y<bh;y++) for(let x=0;x<len;x++){
+    let v = y/bh; const u = x/len;
+    if(kind==='waves')  v += Math.sin(u*fr*6.28+ph)*amp;
+    if(kind==='tilt')   v += (u-.5)*tilt;
+    if(kind==='marble') v += Math.sin(u*fr*6.28+ph+Math.sin(v*9+u*5)*1.6)*amp*1.6;
+    v = ((v%1)+1)%1;
+    let b=0; while(b<bands-1 && v>cuts[b+1]) b++;
+    buf[y*len+x] = grain(order[b%order.length]);
+  }
+  return buf;
+}
+function newBlock(){
+  const len = Math.min(Math.floor(W*.45), 240), bh = Math.min(Math.floor(H*.28), 110);
+  // cut lines, counted from the block's right end; closer together as you level up
+  const notches = []; let p = len - (14+Math.random()*10|0);
+  const lo = Math.max(5, 12-level), hi = Math.max(10, 22-level);
+  while(p > 6){ notches.push(p); p -= lo + (Math.random()*(hi-lo)|0); }
+  block = {len, bh, top: floorY-bh, end: len, bx: -len-2, buf: makePattern(len,bh), notches,
+           speed: Math.min(.62, .2 + level*.035)};
+}
+function stampBlock(){
+  for(let i=0;i<W*H;i++) if(T[i]===1){T[i]=0;G[i]=0;}
+  const b=block, ox=Math.round(b.bx);
+  for(let y=0;y<b.bh;y++) for(let x=0;x<b.end;x++){
+    const gx=ox+x; if(gx<0||gx>=W) continue;
+    const i=(b.top+y)*W+gx; if(T[i]) continue;
+    T[i]=1; G[i]=b.buf[y*b.len+x];
+  }
+}
+
+/* ---------- slicing + scoring ---------- */
+const pieces = []; let knife = 0, score = 0, combo = 0;
+let best = +(localStorage.getItem('brainmelt-best')||0);
+const $ = id => document.getElementById(id);
+$('bs').textContent = best;
+function pop(text, sub, color){
+  const e = document.createElement('div'); e.className='pop';
+  e.innerHTML = text + (sub?`<small>${sub}</small>`:''); e.style.color=color;
+  e.style.left = (K*CELL)+'px'; e.style.top = (block.top*CELL-170)+'px';
+  document.body.appendChild(e); setTimeout(()=>e.remove(), 900);
+}
+function hud(){ $('sc').textContent=score; $('cb').textContent=combo;
+  if(score>best){ best=score; localStorage.setItem('brainmelt-best',best); $('bs').textContent=best; } }
+
+function cutAt(bufX, judged){
+  const b = block, ox = Math.round(b.bx), xs = Math.max(0, bufX), t = b.end - xs;
+  if(t <= 0) return;
+  const pc = document.createElement('canvas'); pc.width=t; pc.height=b.bh;
+  const pctx = pc.getContext('2d'), pd = pctx.createImageData(t,b.bh), d32 = new Uint32Array(pd.data.buffer);
+  const cells = new Uint32Array(t*b.bh);
+  for(let y=0;y<b.bh;y++) for(let x=0;x<t;x++){
+    const c = b.buf[y*b.len+xs+x], gx = ox+xs+x, i=(b.top+y)*W+gx;
+    if(gx>=0 && gx<W && T[i]===1){ T[i]=0; G[i]=0; }
+    cells[y*t+x]=c; d32[y*t+x]=c;
+  }
+  pctx.putImageData(pd,0,0);
+  pieces.push({img:pc, cells, t, bh:b.bh, px:ox+b.end, py:floorY, a:0, va:.008+Math.random()*.004});
+  b.end = xs;
+  if(judged){
+    let bestD = 1e9, bi = -1;
+    b.notches.forEach((n,i)=>{ const d=Math.abs(n-xs); if(d<bestD){bestD=d;bi=i;} });
+    if(bestD <= 1.6){ combo++; score += 10*combo; pop('perfect', combo>1?'×'+combo:'', '#d0567d'); }
+    else if(bestD <= 4.5){ combo++; score += 4*combo; pop('nice', combo>1?'×'+combo:'', '#5b8f63'); }
+    else { combo=0; pop('wobbly','', '#6f655d'); }
+    if(bi>=0 && bestD<=4.5) b.notches.splice(bi,1);
+  }
+  b.notches = b.notches.filter(n => n < xs - 1);
+  hud();
+}
+function tap(){
+  const b = block; if(!b || b.bx + b.end < K - 1) return;
+  knife = 1;
+  cutAt(Math.round(K - Math.round(b.bx)), true);
+  $('hint').classList.add('gone');
+}
+function landPiece(p){
+  // rotate 90° clockwise around the bottom-right pivot: (dx,dy) -> (-dy, dx)
+  for(let x=p.t-1;x>=0;x--) for(let y=p.bh-1;y>=0;y--){
+    const c = p.cells[y*p.t+x]; if(!c) continue;
+    const dx = x - p.t, dy = y - p.bh;
+    const gx = p.px - dy - 1; let gy = p.py + dx;
+    if(gx<0||gx>=W) continue;
+    while(gy>0 && T[gy*W+gx]) gy--;
+    if(gy<=0) continue;
+    const i=gy*W+gx; G[i]=c; T[i]=3;
+    S[i] = 1 + ((1-(-dy)/p.bh)*10 + (x/p.t)*14 + Math.random()*26)|0;   // tip and top let go first
+  }
+}
+
+/* ---------- sand ---------- */
+function move(a,b){ G[b]=G[a]; T[b]=T[a]; S[b]=S[a]; G[a]=0; T[a]=0; S[a]=0; }
+function step(){
+  for(let i=0;i<W*H;i++) if(T[i]===3 && --S[i]===0) T[i]=2;
+  for(let y=floorY-2;y>=0;y--){
+    const ltr = Math.random()<.5;
+    for(let k=0;k<W;k++){
+      const x = ltr?k:W-1-k, i=y*W+x;
+      if(T[i]!==2) continue;
+      const b=i+W;
+      if(!T[b]){ move(i,b); continue; }
+      if(Math.random()<.5) continue;             // kinetic sand is sticky: steep piles
+      const d = Math.random()<.5?-1:1;
+      if(x+d>=0&&x+d<W&&!T[b+d]&&!T[i+d]) move(i,b+d);
+      else if(x-d>=0&&x-d<W&&!T[b-d]&&!T[i-d]) move(i,b-d);
+    }
+  }
+}
+function belt(){
+  // past the knife the bench is a conveyor: crumbs ride right and drop off the edge
+  for(let y=0;y<floorY;y++){ const r=y*W;
+    if(T[r+W-1]===2||T[r+W-1]===3){ T[r+W-1]=0; G[r+W-1]=0; }
+    for(let x=W-2;x>=K-2;x--){ const i=r+x; if((T[i]===2||T[i]===3)&&!T[i+1]) move(i,i+1); }
+  }
+}
+
+/* ---------- input ---------- */
+cv.addEventListener('pointerdown', tap);
+addEventListener('keydown',e=>{ if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if(!e.repeat) tap(); } });
+document.querySelectorAll('[data-pal]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-pal]').forEach(x=>x.setAttribute('aria-pressed','false'));
+  b.setAttribute('aria-pressed','true'); palPick=+b.dataset.pal; b.blur();
+}));
+
+/* ---------- draw ---------- */
+function roundRect(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
+function drawKnife(sx, top, bottom){
+  const h = bottom-top, y = top - 40 + knife*(h+40);
+  cx.save(); cx.translate(sx, y);
+  const g=cx.createLinearGradient(-3,0,3,0); g.addColorStop(0,'#b9bec5'); g.addColorStop(.5,'#fbfcfd'); g.addColorStop(1,'#9ea4ac');
+  cx.fillStyle=g; cx.beginPath(); cx.moveTo(-2,-64); cx.lineTo(2,-64); cx.lineTo(2,0); cx.lineTo(0,4); cx.lineTo(-2,0); cx.closePath(); cx.fill();
+  cx.fillStyle='#3a332e'; roundRect(-6,-128,12,66,6); cx.fill();
+  cx.restore();
+}
+function render(){
+  const s = CELL*dpr;
+  cx.setTransform(1,0,0,1,0,0);
+  const bg=cx.createLinearGradient(0,0,0,cv.height); bg.addColorStop(0,'#f6f2ec'); bg.addColorStop(1,'#ece5db');
+  cx.fillStyle=bg; cx.fillRect(0,0,cv.width,cv.height);
+  const ty=floorY*s;
+  const tb=cx.createLinearGradient(0,ty,0,cv.height); tb.addColorStop(0,'#fffdfa'); tb.addColorStop(.015,'#e8e0d5'); tb.addColorStop(1,'#dbd1c4');
+  cx.fillStyle=tb; cx.fillRect(0,ty,cv.width,cv.height-ty);
+  // belt ticks so the table reads as moving
+  cx.fillStyle='rgba(120,100,80,.10)';
+  const ph = (beltPhase*CELL*dpr*.35) % (24*dpr);
+  for(let x=-24*dpr+ph; x<cv.width; x+=24*dpr) cx.fillRect(x, ty+6*dpr, 10*dpr, 2*dpr);
+  // contact shadow
+  const b=block, bx0=Math.max(0,b.bx)*s, bw=Math.max(0,(b.bx+b.end)*s-bx0);
+  if(bw>0){ const sh=cx.createRadialGradient(bx0+bw/2,ty,0,bx0+bw/2,ty,bw*.75); sh.addColorStop(0,'rgba(80,60,40,.14)'); sh.addColorStop(1,'rgba(80,60,40,0)');
+    cx.fillStyle=sh; cx.fillRect(bx0-bw*.3,ty,bw*1.6,26*dpr); }
+  // sand, lit from the upper left
+  const d32 = new Uint32Array(img.data.buffer);
+  for(let i=0;i<W*H;i++){
+    const c=G[i]; if(!c){ d32[i]=0; continue; }
+    let f=1;
+    if(i>=W && !T[i-W]) f+=.13; else if(i>=2*W && !T[i-2*W]) f+=.06;
+    if(!T[i+1]) f-=.12; else if(!T[i+2]) f-=.05;
+    if(!T[i-1]) f+=.04;
+    d32[i] = f===1?c:pack((c&255)*f,((c>>8)&255)*f,((c>>16)&255)*f);
+  }
+  offx.putImageData(img,0,0);
+  cx.imageSmoothingEnabled=false;
+  cx.drawImage(off,0,0,W*s,H*s);
+  for(const p of pieces){
+    cx.save(); cx.translate(p.px*s, p.py*s); cx.rotate(p.a);
+    cx.drawImage(p.img, -p.t*s, -p.bh*s, p.t*s, p.bh*s);
+    cx.restore();
+  }
+  // cut lines on the block
+  cx.setTransform(dpr,0,0,dpr,0,0);
+  const top=b.top*CELL, bot=floorY*CELL;
+  b.notches.forEach((n,k)=>{
+    const x=(Math.round(b.bx)+n+.5)*CELL; if(x<0) return;
+    const near = Math.abs(x-K*CELL) < 14;
+    cx.strokeStyle = near?'rgba(208,86,125,.95)':'rgba(60,45,35,.30)'; cx.lineWidth=near?2:1.2;
+    if(k<2){ cx.setLineDash([4,5]); cx.beginPath(); cx.moveTo(x,top-10); cx.lineTo(x,bot); cx.stroke(); cx.setLineDash([]); }
+    cx.fillStyle=cx.strokeStyle; cx.beginPath(); cx.moveTo(x-4,top-16); cx.lineTo(x+4,top-16); cx.lineTo(x,top-10); cx.fill();
+  });
+  drawKnife(K*CELL, top, bot);
+}
+
+/* ---------- loop: fixed 60 steps a second ---------- */
+let acc=0, last=0, beltPhase=0;
+function frame(now){
+  acc += Math.min(100, now-(last||now)); last=now;
+  while(acc >= 1000/60){
+    acc -= 1000/60;
+    knife = Math.max(0, knife-.12);
+    const b = block;
+    // slide in quickly, then ride the belt at level speed
+    const lead = b.bx + b.end;
+    b.bx += lead < K-24 ? Math.max(b.speed, (K-24-lead)*.08) : b.speed;
+    const ox = Math.round(b.bx);
+    // a line slipped past the knife: combo breaks
+    if(b.notches.length && ox + b.notches[0] > K + 5){ b.notches.shift(); if(combo){ combo=0; hud(); pop('missed','', '#6f655d'); } }
+    // too much overhang: it breaks off by itself
+    if(ox + b.end > K + Math.min(34, b.bh*.4)) cutAt(K - ox, false);
+    // block done: next one, a little faster
+    if(ox >= K - 1){ if(b.end>0) cutAt(0,false); level++; newBlock(); }
+    stampBlock();
+    for(let i=pieces.length-1;i>=0;i--){ const p=pieces[i]; p.va+=.006; p.a+=p.va;
+      if(p.a>=Math.PI/2){ landPiece(p); pieces.splice(i,1); } }
+    step(); belt(); beltPhase++;
+  }
+  render();
+  requestAnimationFrame(frame);
+}
+resize();
+requestAnimationFrame(frame);
+setTimeout(()=>$('hint').classList.add('gone'),9000);
+})();
+</script>
+</body>
+</html>
