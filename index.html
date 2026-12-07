@@ -1,21 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>prove you're human</title>
+<title>로봇이 아닙니다</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%23fff' stroke='%23c9ced6' stroke-width='2'/%3E%3Cpath d='M9 16l5 5 9-11' stroke='%2321a366' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<meta name="description" content="Fourteen checks. Only a human gets through. Probably.">
+<meta name="description" content="열네 번의 확인. 사람만 통과합니다. 아마도.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root{
     --bg:#eef0f3; --card:#fff; --ink:#1f2328; --dim:#6b7280; --line:#dfe3e8;
     --head:#22262d; --accent:#3b6ef5; --ok:#21a366; --bad:#e5484d;
-    --f: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --f: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased}
+  html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased;word-break:keep-all}
   body{display:grid;place-items:center;min-height:100dvh;padding:16px}
-  .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
   .top b{color:var(--ink);font-weight:600}
   .prog{position:fixed;left:0;top:0;height:3px;background:var(--accent);transition:width .4s ease}
   .card{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:10px;
@@ -23,24 +24,24 @@
   .card.shake{animation:shake .4s}
   @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
   .head{background:var(--head);color:#fff;padding:18px 20px}
-  .head small{display:block;font-size:13px;opacity:.7;margin-bottom:2px}
-  .head h1{font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
-  .head p{font-size:13px;opacity:.75;margin-top:4px}
+  .head small{display:block;font-size:13px;opacity:.7;margin-bottom:3px}
+  .head h1{font-size:21px;line-height:1.35;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+  .head p{font-size:14px;opacity:.75;margin-top:4px;line-height:1.5}
   .body{padding:18px 20px;min-height:120px;position:relative}
   .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;border-top:1px solid var(--line);min-height:58px}
-  .msg{font-size:13px;color:var(--dim);min-height:1em}
+  .foot:has(.msg:empty):has(#act:empty){display:none}
+  .msg{font-size:14px;color:var(--dim);min-height:1em;line-height:1.45}
   .msg.bad{color:var(--bad)} .msg.ok{color:var(--ok)}
-  .brandmark{font-size:11px;color:var(--dim);letter-spacing:.02em;text-align:right;line-height:1.3}
+  .brandmark{font-size:11px;color:var(--dim);text-align:right;line-height:1.35;flex:none}
   .brandmark b{display:block;font-size:12px;color:var(--ink)}
   button{font:inherit}
-  .btn{all:unset;cursor:pointer;background:var(--accent);color:#fff;font-weight:600;font-size:14px;padding:10px 18px;border-radius:6px;text-align:center;user-select:none;-webkit-user-select:none}
+  .btn{all:unset;cursor:pointer;background:var(--accent);color:#fff;font-weight:600;font-size:15px;padding:10px 18px;border-radius:6px;text-align:center;white-space:nowrap;user-select:none;-webkit-user-select:none;flex:none}
   .btn:active{transform:translateY(1px)} .btn:focus-visible{outline:3px solid #b8c8fb}
   .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-  input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;outline:none}
+  input[type=text]{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;outline:none}
   input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px #dbe4fd}
 
-  /* the classic checkbox row */
-  .cbrow{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:6px;background:#f9fafb}
+  .cbrow{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:6px;background:#f9fafb;font-size:16px}
   .cb{width:28px;height:28px;border:2px solid #c1c7d0;border-radius:3px;background:#fff;cursor:pointer;display:grid;place-items:center;flex:none;transition:border-color .2s}
   .cb:hover{border-color:#8f98a6}
   .cb.spin{border:3px solid #dbe4fd;border-top-color:var(--accent);border-radius:50%;animation:rot .7s linear infinite;cursor:default}
@@ -51,37 +52,44 @@
   .grid{display:grid;gap:4px}
   .tile{aspect-ratio:1;display:grid;place-items:center;background:#f3f4f6;border-radius:4px;cursor:pointer;font-size:34px;user-select:none;-webkit-user-select:none;position:relative;transition:transform .12s}
   .tile.sel{transform:scale(.86);outline:3px solid var(--accent)}
-  .tile.sel::after{content:"✓";position:absolute;left:4px;top:2px;font-size:13px;color:#fff;background:var(--accent);border-radius:50%;width:18px;height:18px;display:grid;place-items:center}
+  .tile.sel::after{content:"✓";position:absolute;left:4px;top:2px;font-size:12px;color:#fff;background:var(--accent);border-radius:50%;width:18px;height:18px;display:grid;place-items:center}
 
-  .wob{display:flex;justify-content:center;gap:4px;padding:16px 0 18px;font:700 40px/1 Georgia,serif;letter-spacing:.02em;user-select:none;-webkit-user-select:none;background:repeating-linear-gradient(115deg,#f4f5f7 0 6px,#eceef2 6px 12px);border-radius:6px;margin-bottom:12px}
+  .wob{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;padding:16px 0 18px;font:800 40px/1.1 var(--f);user-select:none;-webkit-user-select:none;background:repeating-linear-gradient(115deg,#f4f5f7 0 6px,#eceef2 6px 12px);border-radius:6px;margin-bottom:12px}
   .wob span{display:inline-block;animation:wob 1.6s ease-in-out infinite alternate}
+  .wob span.flip{animation-name:wobflip}
   @keyframes wob{from{transform:translateY(-5px) rotate(-14deg) scale(.9)}to{transform:translateY(6px) rotate(12deg) scale(1.12)}}
+  @keyframes wobflip{from{transform:translateY(-5px) rotate(-14deg) scale(.9,-.9)}to{transform:translateY(6px) rotate(12deg) scale(1.12,-1.12)}}
 
-  .track{position:relative;height:48px;border-radius:24px;background:#f3f4f6;border:1px solid var(--line);touch-action:none;user-select:none}
-  .track .knob{position:absolute;top:3px;left:3px;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;box-shadow:0 2px 6px rgba(59,110,245,.35)}
-  .track .label{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--dim);pointer-events:none}
-  .pen{position:absolute;inset:0;background:transparent}
+  .track{position:relative;height:52px;border-radius:26px;background:#f3f4f6;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+  .track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:26px;background:#dbe4fd}
+  .track .knob{position:absolute;top:4px;left:4px;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;box-shadow:0 2px 6px rgba(59,110,245,.35)}
+  .track .label{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--dim);pointer-events:none}
   .stage{position:relative;height:220px;border-radius:6px;background:#f3f4f6;overflow:hidden;touch-action:none}
   canvas.draw{width:100%;height:240px;border-radius:6px;background:#f9fafb;border:1px dashed #c9ced6;touch-action:none;display:block}
   .rot{font-size:96px;line-height:1;display:grid;place-items:center;width:150px;height:150px;margin:10px auto;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
   .row{display:flex;gap:8px;justify-content:center;margin-top:8px}
-  .tos{height:190px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-size:13px;line-height:1.6;color:#3d4450;background:#fafbfc}
+  .tos{height:200px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-size:14px;line-height:1.65;color:#3d4450;background:#fafbfc}
   .tos p{margin-bottom:10px}
-  .ring{width:120px;height:120px;margin:4px auto 0;display:block}
   .end{text-align:center;padding:8px 0}
   .end .big{font-size:44px;margin-bottom:6px}
-  .end h2{font-size:20px;margin-bottom:6px}
-  .end p{font-size:14px;color:var(--dim);line-height:1.5}
+  .end h2{font-size:20px;margin-bottom:6px;letter-spacing:-.02em}
+  .end p{font-size:15px;color:var(--dim);line-height:1.6}
   .stats{display:flex;justify-content:center;gap:22px;margin:14px 0 4px;font-variant-numeric:tabular-nums}
-  .stats div{font-size:12px;color:var(--dim)} .stats b{display:block;font-size:20px;color:var(--ink)}
+  .stats div{font-size:13px;color:var(--dim)} .stats b{display:block;font-size:20px;color:var(--ink)}
+  .modes{display:grid;gap:8px}
+  .mode{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:#fff;transition:border-color .15s,background .15s}
+  .mode:hover,.mode:focus-visible{border-color:var(--accent);background:#f7f9ff}
+  .mode b{display:block;font-size:17px;margin-bottom:2px}
+  .mode span{font-size:14px;color:var(--dim)}
+  .mode em{font-style:normal;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="prog" id="prog" style="width:0"></div>
-<div class="top"><span>check <b id="step">1</b> / <span id="total">14</span></span><span><b id="clock">0:00</b></span></div>
+<div class="top"><span id="where">&nbsp;</span><span><b id="clock"></b></span></div>
 
 <main class="card" id="card" aria-live="polite">
-  <div class="head"><small id="kicker">Quick check</small><h1 id="title"></h1><p id="sub"></p></div>
+  <div class="head"><small id="kicker"></small><h1 id="title"></h1><p id="sub"></p></div>
   <div class="body" id="body"></div>
   <div class="foot"><div class="msg" id="msg"></div><div id="act"></div></div>
 </main>
@@ -91,13 +99,32 @@
 const $ = id => document.getElementById(id);
 const el = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const k in attrs){ if(k==='class') e.className=attrs[k]; else if(k.startsWith('on')) e.addEventListener(k.slice(2),attrs[k]); else e.setAttribute(k,attrs[k]); } kids.forEach(k=>e.append(k)); return e; };
 const rnd = (a,b) => a + Math.random()*(b-a);
+const rint = (a,b) => Math.floor(rnd(a,b+1));
 const pick = a => a[Math.random()*a.length|0];
 const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const fmt = s => (s/60|0)+':'+String(s%60|0).padStart(2,'0');
 
-let level = 0, tries = 0, t0 = 0, cleanup = [];
+/* ---------------- difficulty ---------------- */
+const MODES = {
+  easy:   { name:'쉬움',   note:'넉넉하게. 산책하듯이.',
+            word:['두부','호떡','도토리','고구마','붕어빵'], flips:0, wobSpeed:[2,2.8],
+            sliderGain:2.2, sliderDrift:0, sure:3, holdTol:.5, sheep:[3,5], sheepSpeed:45,
+            rotStep:90, circle:70, wait:3, hop:1300, gridN:4, dodges:3, hardFruit:false },
+  normal: { name:'보통',   note:'대부분의 사람은 통과합니다.',
+            word:['깍두기','도토리묵','말랑이','붕어빵','떡볶이','고등어'], flips:1, wobSpeed:[1.1,2],
+            sliderGain:1.5, sliderDrift:40, sure:5, holdTol:.3, sheep:[5,9], sheepSpeed:90,
+            rotStep:135, circle:82, wait:5, hop:820, gridN:5, dodges:7, hardFruit:false },
+  hard:   { name:'어려움', note:'진짜 사람만. 로봇은 울고 갑니다.',
+            word:['참깨빵위에','순대국밥집','고등어구이','깻잎떡볶이','뭉게구름빵'], flips:2, wobSpeed:[.6,1.1],
+            sliderGain:1.15, sliderDrift:120, sure:8, holdTol:.12, sheep:[9,14], sheepSpeed:150,
+            rotStep:165, circle:90, wait:8, hop:520, gridN:6, dodges:15, hardFruit:true },
+};
+let mode = 'normal', M = MODES.normal;
+
+let level = 0, tries = 0, t0 = 0, cleanup = [], timer;
 const onCleanup = f => cleanup.push(f);
 
-function frame(title, sub='', kicker='Quick check'){
+function frame(title, sub='', kicker='확인 중'){
   cleanup.forEach(f=>f()); cleanup = [];
   $('title').textContent = title; $('sub').textContent = sub; $('kicker').textContent = kicker;
   $('body').innerHTML = ''; $('act').innerHTML = ''; say('');
@@ -105,119 +132,126 @@ function frame(title, sub='', kicker='Quick check'){
 }
 function say(t, kind=''){ const m=$('msg'); m.textContent=t; m.className='msg '+kind; }
 function action(label, fn, ghost){ const b=el('button',{class:'btn'+(ghost?' ghost':''),onclick:fn},label); $('act').append(b); return b; }
-function brandmark(){ $('act').append(el('div',{class:'brandmark'},el('b',{},'brainmelt verify'),'privacy · terms')); }
+function brandmark(){ $('act').append(el('div',{class:'brandmark'},el('b',{},'brainmelt 인증'),'개인정보 · 약관')); }
 function fail(text){ tries++; say(text,'bad'); const c=$('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
-function pass(text='Verified.'){ say(text,'ok'); cleanup.forEach(f=>f()); cleanup=[]; setTimeout(()=>go(level+1), 650); }
+function pass(text='확인되었습니다.'){ say(text,'ok'); cleanup.forEach(f=>f()); cleanup=[]; setTimeout(()=>go(level+1), 700); }
+function enterCheck(inp, check){ inp.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.isComposing) check(); }); action('확인', check); }
 
 /* ---------------- the checks ---------------- */
 const LEVELS = [
 
 // 1 · the classic
 () => {
-  const b = frame("Let's make sure you're human", 'Tick the box.');
+  const b = frame('사람인지 확인할게요', '네모를 체크하세요.');
   const cb = el('div',{class:'cb',role:'checkbox','aria-checked':'false',tabindex:'0'});
-  b.append(el('div',{class:'cbrow'}, cb, el('span',{},"I'm not a robot")));
+  b.append(el('div',{class:'cbrow'}, cb, el('span',{},'로봇이 아닙니다')));
   brandmark();
   const go1 = () => { if(cb.className!=='cb') return; cb.className='cb spin';
-    setTimeout(()=>{ cb.className='cb done'; cb.setAttribute('aria-checked','true'); pass('Great. Just a few more.'); }, 900); };
+    setTimeout(()=>{ cb.className='cb done'; cb.setAttribute('aria-checked','true'); pass('좋아요. 몇 개만 더요.'); }, 900); };
   cb.addEventListener('click', go1); cb.addEventListener('keydown', e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); go1(); } });
 },
 
 // 2 · fruit (the tomato question)
 () => {
-  const b = frame('Select all squares with fruit', 'Click verify when there are none left.');
-  const items = shuffle(['🍎','🍌','🍇','🍅','🍓','🚗','🐶','🌵','🧀']);
-  const fruit = new Set(['🍎','🍌','🍇','🍅','🍓']);
-  const g = el('div',{class:'grid',style:'grid-template-columns:repeat(3,1fr)'});
-  items.forEach(x=>{ const t=el('div',{class:'tile',role:'button',tabindex:'0'},x); t.onclick=()=>t.classList.toggle('sel'); g.append(t); });
+  const fruit = M.hardFruit ? ['🍎','🍌','🍅','🍓','🥒','🫑','🥑','🍇'] : ['🍎','🍌','🍇','🍅','🍓'];
+  const other = M.hardFruit ? ['🥕','🥔','🧅','🥦','🚗','🐶','🌵','🧀'] : ['🚗','🐶','🌵','🧀'];
+  const b = frame('과일이 있는 칸을 모두 고르세요', mode==='easy' ? '힌트: 토마토는… 과일입니다.' : '다 골랐으면 확인을 누르세요.');
+  const cols = M.hardFruit ? 4 : 3;
+  const g = el('div',{class:'grid',style:`grid-template-columns:repeat(${cols},1fr)`});
+  shuffle(fruit.concat(other)).forEach(x=>{ const t=el('div',{class:'tile',role:'button',tabindex:'0',style:M.hardFruit?'font-size:28px':''},x); t.onclick=()=>t.classList.toggle('sel'); g.append(t); });
   b.append(g);
-  action('Verify', ()=>{
+  action('확인', ()=>{
     const sel = [...g.children].filter(t=>t.classList.contains('sel')).map(t=>t.textContent);
-    const hasAll = [...fruit].every(f=>sel.includes(f)), extra = sel.some(s=>!fruit.has(s));
-    if(hasAll && !extra) return pass('Correct. A tomato is a fruit. Sorry.');
-    if(!sel.includes('🍅') && !extra && sel.length===4) return fail('Botanically, a tomato is a fruit.');
-    fail('Please try again.');
+    const missing = fruit.filter(f=>!sel.includes(f)), extra = sel.filter(s=>!fruit.includes(s));
+    if(!missing.length && !extra.length) return pass(M.hardFruit ? '정답. 오이도 피망도 아보카도도 과일입니다.' : '정답. 토마토는 과일이에요. 미안해요.');
+    if(!extra.length && missing.every(m=>['🍅','🥒','🫑','🥑'].includes(m))) return fail('식물학적으로는 그것도 과일입니다.');
+    fail('다시 해 보세요.');
   });
 },
 
 // 3 · wobbly word
 () => {
-  const word = pick(['noodle','pickle','wobble','muffin','pebble','goblin','waffle','turnip']);
-  const b = frame('Type the word you see', 'Letters may be dancing. That is normal.');
-  const w = el('div',{class:'wob','aria-label':'distorted word'});
-  [...word].forEach((ch,i)=>{ const s=el('span',{},ch); s.style.animationDelay=(-i*.37)+'s'; s.style.animationDuration=rnd(1.1,2)+'s'; if(i===2) s.style.transform='scaleY(-1)'; w.append(s); });
-  const inp = el('input',{type:'text',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':'answer'});
+  const word = pick(M.word);
+  const b = frame('보이는 글자를 그대로 쓰세요', '글자가 춤을 출 수 있습니다. 정상입니다.');
+  const w = el('div',{class:'wob','aria-label':'일그러진 글자'});
+  const flips = shuffle([...Array(word.length).keys()]).slice(0, M.flips);
+  [...word].forEach((ch,i)=>{ const s=el('span',{},ch); s.style.animationDelay=(-i*.37)+'s'; s.style.animationDuration=rnd(...M.wobSpeed)+'s'; if(flips.includes(i)) s.className='flip'; w.append(s); });
+  const inp = el('input',{type:'text',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':'답'});
   b.append(w, inp);
-  const check = () => inp.value.trim().toLowerCase()===word ? pass() : fail('Not quite. Watch the letters.');
-  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') check(); });
-  action('Verify', check);
+  enterCheck(inp, () => inp.value.replace(/\s/g,'')===word ? pass() : fail('아쉬워요. 글자를 잘 보세요.'));
 },
 
-// 4 · the backwards slider
+// 4 · the backwards slider: knob moves against your finger. Strokes add up, it slowly slides back.
 () => {
-  const b = frame('Slide to the right to verify', 'Drag the button all the way.');
-  const knob = el('div',{class:'knob'},'→'), track = el('div',{class:'track'}, el('div',{class:'label'},'slide →'), knob);
+  const b = frame('오른쪽으로 밀어서 인증하세요', '버튼을 끝까지 밀면 됩니다.');
+  const knob = el('div',{class:'knob'},'→'), fill = el('div',{class:'fill'});
+  const track = el('div',{class:'track'}, fill, el('div',{class:'label'},'밀어서 인증 →'), knob);
   b.append(track);
-  let x=0, start=null, base=0, hinted=false;
-  const max = () => track.clientWidth - 46;
-  const set = v => { x=Math.max(0,Math.min(max(),v)); knob.style.left=(3+x)+'px'; };
-  track.addEventListener('pointerdown', e=>{ start=e.clientX; base=x; track.setPointerCapture(e.pointerId); });
-  track.addEventListener('pointermove', e=>{ if(start===null) return;
-    set(base - (e.clientX-start));                                     // it goes the other way
-    if(!hinted && e.clientX-start > 40){ hinted=true; say('Hm. It seems to be going the wrong way.'); } });
-  const up = () => { if(start===null) return; start=null;
-    if(x >= max()-2) pass(); else { let v=x; const back=()=>{ v*=.8; set(v); if(v>.5) requestAnimationFrame(back); else set(0); }; back(); } };
+  let x=0, lastX=null, wrongWay=0, done=false, raf, last=performance.now();
+  const max = () => track.clientWidth - 50;
+  const set = v => { x=Math.max(0,Math.min(max(),v)); knob.style.left=(4+x)+'px'; fill.style.width=(x+48)+'px'; };
+  track.addEventListener('pointerdown', e=>{ lastX=e.clientX; track.setPointerCapture(e.pointerId); });
+  track.addEventListener('pointermove', e=>{ if(lastX===null||done) return;
+    const d = e.clientX-lastX; lastX=e.clientX;
+    set(x - d*M.sliderGain);                                   // the other way
+    if(d>0) wrongWay+=d;
+    if(wrongWay>60 && x<5) say('어… 반대로 가는 것 같은데요?');
+    if(x>=max()-1){ done=true; set(max()); pass('반대로 생각하는 능력. 사람 맞네요.'); } });
+  const up = () => { lastX=null; };
   track.addEventListener('pointerup', up); track.addEventListener('pointercancel', up);
+  const loop = now => { const dt=(now-last)/1000; last=now; if(lastX===null && !done && x>0) set(x - M.sliderDrift*dt); raf=requestAnimationFrame(loop); };
+  raf=requestAnimationFrame(loop); onCleanup(()=>cancelAnimationFrame(raf));
 },
 
 // 5 · are you sure
 () => {
-  const b = frame('Tick the box', '');
+  const b = frame('네모를 체크하세요');
   const stage = el('div',{class:'stage',style:'height:170px;background:#f9fafb'});
   const cb = el('div',{class:'cb',style:'position:absolute;transition:all .25s'});
   stage.append(cb); b.append(stage);
-  const lines = ['Tick the box','Are you sure? Tick it again.','Really sure?','Please confirm your confirmation.','Last time. Promise.'];
+  const lines = ['네모를 체크하세요','정말요? 한 번 더.','진짜 확실해요?','확인을 확인해 주세요.','이번이 마지막이에요. 약속.','…거의 다 왔어요.','진심이죠?','진짜 진짜 마지막.'];
   let k = 0;
-  const place = () => { const s = 28 - k*4.5; cb.style.width=cb.style.height=s+'px';
+  const shrink = 16 / M.sure;
+  const place = () => { const s = Math.round(30 - k*shrink); cb.style.width=cb.style.height=s+'px';
     cb.style.left = rnd(10, stage.clientWidth - s - 10)+'px'; cb.style.top = rnd(10, 170 - s - 10)+'px'; };
   place();
-  cb.addEventListener('click', ()=>{ k++; if(k>=5){ cb.className='cb done'; return pass('Thank you for being so sure.'); }
-    $('title').textContent = lines[k]; place(); });
+  cb.addEventListener('click', ()=>{ k++; if(k>=M.sure){ cb.className='cb done'; return pass('이렇게 확실한 분은 처음이에요.'); }
+    $('title').textContent = lines[Math.min(k, lines.length-1)]; place(); });
 },
 
 // 6 · arithmetic, like a human
 () => {
-  const b = frame('What is 0.1 + 0.2 ?', 'Answer like a person would.');
-  const inp = el('input',{type:'text',inputmode:'decimal',autocomplete:'off','aria-label':'answer'});
+  const hard = mode==='hard';
+  const b = frame(hard ? '0.1 + 0.2 − 0.3 = ?' : '0.1 + 0.2 = ?', '사람답게 답하세요.');
+  const inp = el('input',{type:'text',inputmode:'decimal',autocomplete:'off','aria-label':'답'});
   b.append(inp);
-  const check = () => { const v=inp.value.trim().replace(',','.');
-    if(v==='0.30000000000000004') return fail('🤖 Robot detected. No human types that.');
-    if(parseFloat(v)===.3 && /^0?\.30*$/.test(v)) return pass('Spoken like a human.');
-    fail('Hmm. Check your math?'); };
-  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') check(); });
-  action('Verify', check);
+  enterCheck(inp, () => { const v=inp.value.trim().replace(',','.');
+    if(v==='0.30000000000000004' || v==='5.551115123125783e-17') return fail('🤖 로봇 감지. 사람은 그렇게 안 써요.');
+    const ok = hard ? /^-?0*(\.0*)?$/.test(v) && /\d/.test(v) : /^0?\.30*$/.test(v);
+    ok ? pass('사람다운 계산이네요.') : fail('음… 다시 계산해 볼까요?'); });
 },
 
 // 7 · hold for three seconds
 () => {
-  const b = frame('Hold the button for exactly 3 seconds', 'Humans have an internal clock. Use it.');
-  const hb = el('button',{class:'btn',style:'display:block;width:100%;padding:22px;font-size:16px;touch-action:none'},'Hold me');
+  const b = frame('버튼을 정확히 3초 누르세요', '사람에겐 마음속 시계가 있습니다. 믿어 보세요.');
+  const hb = el('button',{class:'btn',style:'display:block;width:100%;padding:24px;font-size:17px;touch-action:none;-webkit-touch-callout:none'},'누르고 있기');
   b.append(hb);
   let t=null;
   hb.addEventListener('pointerdown', e=>{ e.preventDefault(); t=performance.now(); hb.textContent='…'; });
-  const up = () => { if(t===null) return; const s=(performance.now()-t)/1000; t=null; hb.textContent='Hold me';
-    if(Math.abs(s-3)<=.3) pass(`${s.toFixed(2)} s. Very human.`); else fail(`${s.toFixed(2)} s. ${s<3?'Too quick.':'Too long.'}`); };
+  const up = () => { if(t===null) return; const s=(performance.now()-t)/1000; t=null; hb.textContent='누르고 있기';
+    if(Math.abs(s-3)<=M.holdTol) pass(`${s.toFixed(2)}초. 아주 사람다워요.`); else fail(`${s.toFixed(2)}초. ${s<3?'너무 빨라요.':'너무 길어요.'}`); };
   hb.addEventListener('pointerup', up); hb.addEventListener('pointerleave', up); hb.addEventListener('pointercancel', up);
   hb.addEventListener('contextmenu', e=>e.preventDefault());
 },
 
 // 8 · count the sheep
 () => {
-  const n = 5 + (Math.random()*5|0);
-  const b = frame('How many sheep?', 'They will not hold still.');
+  const n = rint(...M.sheep);
+  const b = frame('양이 몇 마리인가요?', '가만히 있지 않습니다.');
   const st = el('div',{class:'stage'}); b.append(st);
+  const sp = M.sheepSpeed;
   const sheep = [...Array(n)].map(()=>{ const s=el('div',{style:'position:absolute;font-size:34px;user-select:none'},'🐑'); st.append(s);
-    return {e:s,x:rnd(0,300),y:rnd(0,170),vx:rnd(-90,90),vy:rnd(-70,70)}; });
+    return {e:s,x:rnd(0,280),y:rnd(0,170),vx:rnd(-sp,sp),vy:rnd(-sp*.8,sp*.8)}; });
   let last=performance.now(), raf;
   const loop = now => { const dt=Math.min(.05,(now-last)/1000); last=now; const W=st.clientWidth-40, H=220-40;
     for(const s of sheep){ s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.x<0||s.x>W) s.vx*=-1; if(s.y<0||s.y>H) s.vy*=-1;
@@ -225,27 +259,26 @@ const LEVELS = [
       s.e.style.transform=`translate(${s.x}px,${s.y}px) scaleX(${s.vx<0?1:-1})`; }
     raf=requestAnimationFrame(loop); };
   raf=requestAnimationFrame(loop); onCleanup(()=>cancelAnimationFrame(raf));
-  const inp = el('input',{type:'text',inputmode:'numeric',autocomplete:'off','aria-label':'number of sheep',style:'margin-top:10px'}); b.append(inp);
-  const check = () => +inp.value===n ? pass('Now try not to fall asleep.') : fail('Count again. Slowly.');
-  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') check(); });
-  action('Verify', check);
+  const inp = el('input',{type:'text',inputmode:'numeric',autocomplete:'off','aria-label':'양의 수',style:'margin-top:10px'}); b.append(inp);
+  enterCheck(inp, () => +inp.value===n ? pass('이제 졸지만 마세요.') : fail('다시 세어 보세요. 천천히.'));
 },
 
-// 9 · put the cat upright (the buttons turn 135°)
+// 9 · put the cat upright (the buttons don't turn the way you'd think)
 () => {
-  const b = frame('Turn the cat upright', 'Then press verify.');
-  let a = pick([45,90,135,180,225,270,315]);
+  const b = frame('고양이를 똑바로 세우세요', '다 됐으면 확인을 누르세요.');
+  const unit = M.rotStep===90 ? 90 : 45;
+  let a = pick([1,2,3,4,5,6,7].map(k=>k*unit).filter(v=>v%360));
   const pic = el('div',{class:'rot'},'🐈'); pic.style.transform=`rotate(${a}deg)`;
   const turn = d => { a += d; pic.style.transform=`rotate(${a}deg)`; };
   b.append(pic, el('div',{class:'row'},
-    el('button',{class:'btn ghost',onclick:()=>turn(-135),'aria-label':'rotate left'},'⟲'),
-    el('button',{class:'btn ghost',onclick:()=>turn(135),'aria-label':'rotate right'},'⟳')));
-  action('Verify', ()=> (((a%360)+360)%360===0) ? pass('Thank you. The cat thanks you.') : fail('The cat is still not upright.'));
+    el('button',{class:'btn ghost',onclick:()=>turn(-M.rotStep),'aria-label':'왼쪽으로 돌리기'},'⟲'),
+    el('button',{class:'btn ghost',onclick:()=>turn(M.rotStep),'aria-label':'오른쪽으로 돌리기'},'⟳')));
+  action('확인', ()=> (((a%360)+360)%360===0) ? pass('고마워요. 고양이도 고마워해요.') : fail('고양이가 아직 삐딱해요.'));
 },
 
 // 10 · draw a circle
 () => {
-  const b = frame('Draw a circle', 'In one stroke. Robots draw perfect ones. Humans… try.');
+  const b = frame('원을 그리세요', '한 번에. 로봇은 완벽한 원을 그리고, 사람은… 노력합니다.');
   const cv = el('canvas',{class:'draw'}); b.append(cv);
   const ctx = cv.getContext('2d'); let pts=[], drawing=false;
   const fit = () => { const r=cv.getBoundingClientRect(), d=devicePixelRatio||1; cv.width=r.width*d; cv.height=r.height*d; ctx.setTransform(d,0,0,d,0,0); };
@@ -254,101 +287,99 @@ const LEVELS = [
   cv.addEventListener('pointerdown', e=>{ drawing=true; pts=[pos(e)]; cv.setPointerCapture(e.pointerId); ctx.clearRect(0,0,cv.width,cv.height); say(''); });
   cv.addEventListener('pointermove', e=>{ if(!drawing) return; const p=pos(e), q=pts[pts.length-1]; pts.push(p);
     ctx.strokeStyle='#3b6ef5'; ctx.lineWidth=4; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(q[0],q[1]); ctx.lineTo(p[0],p[1]); ctx.stroke(); });
-  const end = () => { if(!drawing) return; drawing=false; if(pts.length<20) return fail('That is a dot.');
+  const end = () => { if(!drawing) return; drawing=false; if(pts.length<20) return fail('그건 점이에요.');
     const cx=pts.reduce((s,p)=>s+p[0],0)/pts.length, cy=pts.reduce((s,p)=>s+p[1],0)/pts.length;
     const rs=pts.map(p=>Math.hypot(p[0]-cx,p[1]-cy)), m=rs.reduce((s,r)=>s+r,0)/rs.length;
     const sd=Math.sqrt(rs.reduce((s,r)=>s+(r-m)**2,0)/rs.length);
     let turn=0; for(let i=1;i<pts.length;i++){ let d=Math.atan2(pts[i][1]-cy,pts[i][0]-cx)-Math.atan2(pts[i-1][1]-cy,pts[i-1][0]-cx); if(d>Math.PI)d-=2*Math.PI; if(d<-Math.PI)d+=2*Math.PI; turn+=d; }
     const score = Math.max(0, Math.round((1-sd/m)*100));
-    if(Math.abs(turn) < 5.6) return fail(`Not closed. ${score}% round, though.`);
-    if(m < 25) return fail('Bigger, please.');
-    if(score >= 99) return fail(`${score}%. Suspiciously perfect. 🤖`);
-    if(score >= 82) return pass(`${score}% round. Human enough.`);
-    fail(`${score}% round. Needs 82%.`); };
+    if(Math.abs(turn) < 5.6) return fail(`안 닫혔어요. 그래도 ${score}% 둥글어요.`);
+    if(m < 25) return fail('조금 더 크게요.');
+    if(score >= 99) return fail(`${score}%. 수상할 만큼 완벽해요. 🤖`);
+    if(score >= M.circle) return pass(`${score}% 둥글어요. 사람 인정.`);
+    fail(`${score}% 둥글어요. ${M.circle}% 이상이어야 해요.`); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
 },
 
 // 11 · do not tick the box
 () => {
-  const b = frame('Do NOT tick the box', 'For five seconds. Just leave it.');
+  const W = M.wait;
+  const b = frame('네모를 체크하지 마세요', `${W}초 동안. 그냥 두세요.`);
   const st = el('div',{class:'stage',style:'height:200px;background:#f9fafb'});
   const cb = el('div',{class:'cb',style:'position:absolute;left:50%;top:50%;transition:left .5s ease-out,top .5s ease-out'});
-  const ringNS='http://www.w3.org/2000/svg';
-  const svg=document.createElementNS(ringNS,'svg'); svg.setAttribute('viewBox','0 0 40 40'); svg.setAttribute('style','position:absolute;right:10px;top:10px;width:40px;height:40px');
-  svg.innerHTML='<circle cx="20" cy="20" r="16" fill="none" stroke="#e5e7eb" stroke-width="4"/><circle id="arc" cx="20" cy="20" r="16" fill="none" stroke="#3b6ef5" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90 20 20)"/>';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('viewBox','0 0 40 40'); svg.setAttribute('style','position:absolute;right:10px;top:10px;width:40px;height:40px');
+  svg.innerHTML='<circle cx="20" cy="20" r="16" fill="none" stroke="#e5e7eb" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#3b6ef5" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90 20 20)"/>';
   st.append(cb, svg); b.append(st);
-  const arc = svg.querySelector('#arc');
+  const arc = svg.lastChild;
   let start = performance.now(), raf;
-  // the box gets curious about your pointer
   const chase = e => { const r=st.getBoundingClientRect(); const x=e.clientX-r.left, y=e.clientY-r.top;
     cb.style.left = Math.max(4,Math.min(r.width-32, x-14 + rnd(-30,30)))+'px'; cb.style.top = Math.max(4,Math.min(r.height-32, y-14 + rnd(-30,30)))+'px'; };
   st.addEventListener('pointermove', chase);
-  const lines = ['Do NOT tick the box','It looks lonely.','It would be so easy.','Go on. No one will know.','…','Fine.'];
-  const loop = now => { const s=(now-start)/1000; arc.setAttribute('stroke-dashoffset', 100.5*(1-Math.min(1,s/5)));
-    $('title').textContent = lines[Math.min(5, s|0)];
-    if(s>=5){ pass('Impressive restraint.'); return; } raf=requestAnimationFrame(loop); };
+  const lines = ['네모를 체크하지 마세요','외로워 보이네요.','누르면 금방인데.','아무도 모를 거예요.','딱 한 번만?','…','정말 안 누를 거예요?','…','좋아요.'];
+  const loop = now => { const s=(now-start)/1000; arc.setAttribute('stroke-dashoffset', 100.5*(1-Math.min(1,s/W)));
+    $('title').textContent = lines[Math.min(lines.length-1, Math.floor(s/W*(lines.length-1)))];
+    if(s>=W){ pass('대단한 인내심이에요.'); return; } raf=requestAnimationFrame(loop); };
   raf=requestAnimationFrame(loop); onCleanup(()=>cancelAnimationFrame(raf));
-  cb.addEventListener('click', ()=>{ cb.className='cb done'; fail('You ticked it. Starting over.'); setTimeout(()=>{ cb.className='cb'; start=performance.now(); },700); });
+  cb.addEventListener('click', ()=>{ cb.className='cb done'; fail('눌렀네요. 처음부터 다시.'); setTimeout(()=>{ cb.className='cb'; start=performance.now(); },700); });
 },
 
 // 12 · find the human
 () => {
-  const b = frame('Find the human', 'Click them. They keep moving.');
-  const N=25, g=el('div',{class:'grid',style:'grid-template-columns:repeat(5,1fr)'});
+  const b = frame('사람을 찾으세요', '눌러 주세요. 계속 자리를 옮깁니다.');
+  const N=M.gridN*M.gridN, g=el('div',{class:'grid',style:`grid-template-columns:repeat(${M.gridN},1fr)`});
   const bots = ['🤖','🤖','🤖','🤖','🦾','🤖','🤖','📠'];
-  const tiles=[...Array(N)].map(()=>{ const t=el('div',{class:'tile',style:'font-size:28px'},pick(bots)); g.append(t); return t; });
+  const tiles=[...Array(N)].map(()=>{ const t=el('div',{class:'tile',style:`font-size:${M.gridN>5?24:28}px`},pick(bots)); g.append(t); return t; });
   b.append(g);
   let at=-1;
   const hop = () => { if(at>=0) tiles[at].textContent=pick(bots); let k; do{k=Math.random()*N|0}while(k===at); at=k; tiles[at].textContent='🧍'; };
-  hop(); const iv=setInterval(hop, 820); onCleanup(()=>clearInterval(iv));
-  tiles.forEach((t,i)=>t.addEventListener('pointerdown',()=>{ if(i===at){ clearInterval(iv); t.classList.add('sel'); pass('Found one. Rare these days.'); } else fail('That is a robot. Rude.'); }));
+  hop(); const iv=setInterval(hop, M.hop); onCleanup(()=>clearInterval(iv));
+  tiles.forEach((t,i)=>t.addEventListener('pointerdown',()=>{ if(i===at){ clearInterval(iv); t.classList.add('sel'); pass('찾았다. 요즘 귀한 분이에요.'); } else fail('그건 로봇이에요. 실례예요.'); }));
 },
 
 // 13 · the terms
 () => {
-  const b = frame('Accept the terms', 'Scroll to the end to continue.');
+  const b = frame('약관에 동의하세요', '끝까지 내려야 동의할 수 있어요.');
   const parts = [
-    'By continuing you confirm that you are a human being, or at least a very convincing one.',
-    'You agree that you have, at some point, been unsure whether a crosswalk counts as part of a traffic light square.',
-    'You acknowledge that tomatoes are fruit and that you are at peace with this.',
-    'You will not be asked whether a bus is still a bus if only its mirror is in the square.',
-    'You agree that the sheep were counted in good faith.',
-    'You understand that robots are not allowed to read this far. They skim.',
-    'You confirm you have a favorite snack and could name it under pressure.',
-    'You accept that the cat was never really upright to begin with.',
-    'Clause 9 intentionally left blank, like most people’s minds at 3 a.m.',
-    'You agree that this list was longer than it needed to be.'];
+    '계속 진행하면 귀하는 사람이거나, 적어도 아주 그럴듯한 무언가임을 확인합니다.',
+    '귀하는 횡단보도가 신호등 칸에 포함되는지 한 번쯤 고민해 본 적이 있음에 동의합니다.',
+    '귀하는 토마토가 과일이라는 사실을 받아들이고 마음의 평화를 찾았습니다.',
+    '사이드미러만 보이는 칸이 버스인지 묻는 일은 없을 것입니다.',
+    '양은 선의로 세어졌음에 동의합니다.',
+    '로봇은 여기까지 읽지 않습니다. 대충 넘깁니다.',
+    '귀하에게는 최애 간식이 있으며, 급하게 물어봐도 바로 말할 수 있습니다.',
+    '고양이는 애초에 똑바로 선 적이 없었음을 인정합니다.',
+    '제9조는 비워 두었습니다. 새벽 3시의 머릿속처럼.',
+    '이 약관이 필요 이상으로 길었다는 데 동의합니다.'];
   const tos = el('div',{class:'tos',tabindex:'0'});
-  parts.forEach((p,i)=>tos.append(el('p',{},`${i+1}. ${p}`)));
+  parts.forEach((p,i)=>tos.append(el('p',{},`제${i+1}조. ${p}`)));
   const cb = el('div',{class:'cb',style:'opacity:.35;pointer-events:none'});
-  tos.append(el('div',{class:'cbrow',style:'margin-top:6px'}, cb, el('span',{},'I agree, as a human')));
+  tos.append(el('div',{class:'cbrow',style:'margin-top:6px'}, cb, el('span',{},'사람으로서 동의합니다')));
   b.append(tos);
   tos.addEventListener('scroll', ()=>{ if(tos.scrollTop+tos.clientHeight >= tos.scrollHeight-8){ cb.style.opacity=1; cb.style.pointerEvents='auto'; } });
-  cb.addEventListener('click', ()=>{ cb.className='cb done'; pass('Signed. Binding. Probably.'); });
+  cb.addEventListener('click', ()=>{ cb.className='cb done'; pass('서명 완료. 법적 효력… 아마도.'); });
 },
 
 // 14 · the last question
 () => {
-  const b = frame('Last question. Are you a robot?', '', 'Final check');
+  const b = frame('마지막 질문. 당신은 로봇입니까?', '', '최종 확인');
   const st = el('div',{class:'stage',style:'height:210px;background:#f9fafb'});
-  const yes = el('button',{class:'btn ghost',style:'position:absolute;left:18%;top:42%'},'Yes');
-  const no  = el('button',{class:'btn',style:'position:absolute;left:62%;top:42%;transition:left .18s,top .18s'},'No');
+  const yes = el('button',{class:'btn ghost',style:'position:absolute;left:16%;top:42%'},'예');
+  const no  = el('button',{class:'btn',style:'position:absolute;left:62%;top:42%;transition:left .18s,top .18s'},'아니요');
   st.append(yes,no); b.append(st);
   let dodges = 0, armed = false, lastFlee = 0;
-  // jump to the far side of the stage from (px,py)
-  const flee = (px,py) => { if(dodges>=7) return; dodges++; lastFlee = performance.now();
+  const flee = (px,py) => { if(dodges>=M.dodges) return; dodges++; lastFlee = performance.now();
     const W = st.clientWidth - no.offsetWidth - 8, H = 210 - no.offsetHeight - 8;
     let best=null, bd=-1;
     for(let k=0;k<12;k++){ const x=rnd(4,W), y=rnd(4,H), d=Math.hypot(x+no.offsetWidth/2-px, y+no.offsetHeight/2-py)+rnd(0,40);
       const yb=yes.offsetLeft, yt=yes.offsetTop, overYes = x<yb+yes.offsetWidth+8 && x+no.offsetWidth>yb-8 && y<yt+yes.offsetHeight+8 && y+no.offsetHeight>yt-8;
       if(!overYes && d>bd){ bd=d; best=[x,y]; } }
     if(best){ no.style.left=best[0]+'px'; no.style.top=best[1]+'px'; }
-    if(dodges===7) say('Okay, okay. It gave up.'); };
-  st.addEventListener('pointermove', e=>{ if(e.pointerType!=='mouse' || dodges>=7 || performance.now()-lastFlee<220) return;
+    if(dodges===M.dodges) say('알았어요, 알았어. 포기했대요.'); };
+  st.addEventListener('pointermove', e=>{ if(e.pointerType!=='mouse' || dodges>=M.dodges || performance.now()-lastFlee<220) return;
     const r=st.getBoundingClientRect(), px=e.clientX-r.left, py=e.clientY-r.top;
     const cx=no.offsetLeft+no.offsetWidth/2, cy=no.offsetTop+no.offsetHeight/2;
     if(Math.hypot(px-cx,py-cy) < 70) flee(px,py); });
-  no.addEventListener('pointerdown', e=>{ armed = dodges>=7;
+  no.addEventListener('pointerdown', e=>{ armed = dodges>=M.dodges;
     if(!armed){ const r=st.getBoundingClientRect(); flee(e.clientX-r.left, e.clientY-r.top); } });
   no.addEventListener('click', ()=>{ if(armed) finish(false); });
   yes.addEventListener('click', ()=>finish(true));
@@ -356,35 +387,48 @@ const LEVELS = [
 ];
 
 /* ---------------- flow ---------------- */
-$('total').textContent = LEVELS.length;
+const bestKey = m => 'notrobot-best-'+m;
+function menu(){
+  clearInterval(timer); $('clock').textContent=''; $('where').innerHTML='&nbsp;'; $('prog').style.width='0';
+  const b = frame('로봇이 아니라는 걸 증명하세요', `확인은 모두 ${LEVELS.length}개. 난이도를 고르세요.`, 'brainmelt 인증');
+  const box = el('div',{class:'modes'});
+  for(const k of ['easy','normal','hard']){
+    const best = +(localStorage.getItem(bestKey(k))||0);
+    box.append(el('button',{class:'mode',onclick:()=>start(k)},
+      el('div',{}, el('b',{},MODES[k].name), el('span',{},MODES[k].note)),
+      el('em',{}, best ? '최고 '+fmt(best) : '')));
+  }
+  b.append(box);
+}
 function go(i){
   level = i;
   if(i >= LEVELS.length) return finish(false);
-  $('step').textContent = i+1; $('prog').style.width = (i/LEVELS.length*100)+'%';
+  $('where').innerHTML = `${M.name} · <b>${i+1}</b> / ${LEVELS.length}`;
+  $('prog').style.width = (i/LEVELS.length*100)+'%';
   LEVELS[i]();
 }
 function finish(admitted){
   clearInterval(timer);
-  const secs = (performance.now()-t0)/1000, mm = (secs/60|0)+':'+String(secs%60|0).padStart(2,'0');
+  const secs = (performance.now()-t0)/1000;
   $('prog').style.width='100%';
-  let best = +(localStorage.getItem('notrobot-best')||0);
-  if(!admitted && (!best || secs<best)){ best = secs; localStorage.setItem('notrobot-best', secs.toFixed(1)); }
-  const b = frame(admitted ? 'Thank you for your honesty' : 'Verification complete', '', admitted?'Welcome home':'Result');
+  let best = +(localStorage.getItem(bestKey(mode))||0);
+  if(!admitted && (!best || secs<best)){ best = secs; localStorage.setItem(bestKey(mode), secs.toFixed(1)); }
+  const b = frame(admitted ? '솔직하게 말해 줘서 고마워요' : '인증 완료', '', admitted ? '어서 와요' : `${M.name} 결과`);
   b.append(el('div',{class:'end'},
     el('div',{class:'big'}, admitted?'🤖':'✅'),
-    el('h2',{}, admitted ? 'Please proceed to the charging station.' : 'You are almost certainly human.'),
-    el('p',{}, admitted ? 'Your fellow machines have been notified. We are very proud of you.' : 'We checked the tomato, the sheep, the cat and your restraint. It all adds up.'),
-    el('div',{class:'stats'}, el('div',{},el('b',{},mm),'time'), el('div',{},el('b',{},String(tries)),'mistakes'),
-      el('div',{},el('b',{}, best? (best/60|0)+':'+String(Math.round(best%60)).padStart(2,'0') : '—'),'best'))));
-  action('Verify again', ()=>start());
+    el('h2',{}, admitted ? '충전소로 이동해 주세요.' : '당신은 거의 확실히 사람입니다.'),
+    el('p',{}, admitted ? '동료 기계들에게 알려 두었어요. 자랑스러워요.' : '토마토, 양, 고양이, 그리고 당신의 인내심까지 확인했어요. 다 맞아떨어져요.'),
+    el('div',{class:'stats'}, el('div',{},el('b',{},fmt(secs)),'시간'), el('div',{},el('b',{},String(tries)),'실수'),
+      el('div',{},el('b',{}, best ? fmt(best) : '—'),'최고'))));
+  action('다시 하기', menu);
 }
-let timer;
-function start(){
+function start(k){
+  mode = k; M = MODES[k];
   tries = 0; t0 = performance.now(); clearInterval(timer);
-  timer = setInterval(()=>{ const s=(performance.now()-t0)/1000; $('clock').textContent=(s/60|0)+':'+String(s%60|0).padStart(2,'0'); }, 250);
+  timer = setInterval(()=>{ $('clock').textContent = fmt((performance.now()-t0)/1000); }, 250);
   go(0);
 }
-start();
+menu();
 })();
 </script>
 </body>
